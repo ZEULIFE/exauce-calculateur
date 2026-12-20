@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a0d1b">
+<meta name="apple-mobile-web-app-title" content="Exauce">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<title>Calculateur de marges</title>
+<meta name="claude:search" content="Calculateur de marges pour une boutique en ligne : on écrit le prix d’achat, le prix de vente, les frais Shopify, les retours et les cotisations, et la page donne ce qu’il reste sur chaque vente, la pub maximum et le ROAS d’équilibre. Sections qui s’ouvrent et se ferment, annuler et rétablir, couleurs modifiables. Fonctionne sans Internet. Autres noms : calculette de marge, coût par vente, seuil de rentabilité.">
+<style>
+/* Mise en page : une colonne centrée, des sections qui s’ouvrent et se ferment. Rien ne reste collé en haut (aucun sticky, aucun fixed). */
+:root{--fond:#4a0d1b;--carte:#5e1626;--texte:#f7dcc6;--or:#e8c872;--trait:#c9a24b;--ecrit:#3a0914;--bouton:#e8c872;--resultat:#a7e8b5;--alerte:#ff9d8a;--surBouton:#4a0d1b;--doux:#d9b98a;--barre:rgba(232,200,114,.28);color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);background-image:radial-gradient(900px 420px at 50% -120px,color-mix(in srgb,var(--or) 14%,transparent),transparent);background-repeat:no-repeat;color:var(--texte);font:1rem/1.55 var(--fB,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif);overflow-wrap:anywhere;min-height:100vh}
+.w{max-width:820px;margin:0 auto;padding:34px 16px 80px}
+.titre{position:relative;display:inline-block;padding-right:.8em}
+.nom{margin:0;font:400 clamp(2.8rem,13vw,4.6rem)/1.08 var(--fT,Georgia,"Times New Roman",serif);letter-spacing:.02em;color:var(--or);background:linear-gradient(100deg,var(--or) 0%,var(--or) 38%,var(--eclat,#fff3c4) 50%,var(--or) 62%,var(--or) 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:brille 3.4s ease-in-out infinite,halo 3.4s ease-in-out infinite}
+.etin{position:absolute;color:var(--eclat,#fff3c4);line-height:1;pointer-events:none;animation:scintille 2.6s ease-in-out infinite}
+.e1{top:.1em;right:.1em;font-size:1.3rem}
+.e2{bottom:.3em;right:.45em;font-size:.8rem;animation-delay:1.1s}
+.sur{margin:0 0 4px;color:var(--doux);font-size:1.15rem;letter-spacing:.04em}
+header::after{content:"";display:block;width:64px;height:2px;background:var(--or);opacity:.7;margin:14px 0 4px}
+.sous{margin:0 0 18px;color:var(--doux);font-size:1.08rem}
+.petit{font-size:.85rem;color:var(--doux);margin:6px 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.bt,.bt2{min-height:44px;padding:8px 14px;border-radius:999px;font-weight:700;border:1px solid var(--trait);line-height:1.2}
+.bt{background-color:var(--bouton);background-image:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%);background-size:250% 100%;background-repeat:no-repeat;background-position:-160% 0;animation:eclat 4.8s ease-in-out infinite;color:var(--surBouton);border-color:var(--bouton)}
+.bt:disabled,.danger .bt{animation:none}
+.bt2{background:var(--ecrit);color:var(--texte)}
+.bt:hover,.bt2:hover{filter:brightness(1.12)}
+button:disabled{opacity:.4;cursor:not-allowed;filter:none}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.ban{background:var(--carte);border:2px dashed var(--alerte);border-radius:12px;padding:12px 14px;margin:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ban p{margin:0;flex:1 1 220px}
+.sec{background:var(--carte);border:1px solid color-mix(in srgb,var(--texte) 14%,transparent);border-radius:16px;margin:14px 0;overflow:hidden;box-shadow:none}
+.sec[open]{border-color:color-mix(in srgb,var(--texte) 22%,transparent)}
+.rapport{margin:14px 0 0}
+.rapport pre{margin:6px 0 0;padding:12px 14px;background:var(--ecrit);border:1px solid var(--barre);border-radius:12px;white-space:pre-wrap;font:.88rem/1.55 ui-monospace,Consolas,"Courier New",monospace;max-height:340px;overflow:auto}
+.rapport textarea{width:100%;min-height:70px;background:var(--ecrit);border:1px solid var(--trait);border-radius:10px;padding:8px 12px;resize:vertical}
+.recus{margin-top:22px}
+.recus h3{margin:0 0 6px;color:var(--or);font-size:1rem}
+.recus details pre{margin:0;padding:10px 14px 14px;white-space:pre-wrap;font:.85rem/1.55 ui-monospace,Consolas,"Courier New",monospace}
+.msg{margin:8px 0 0;font-size:.92rem;min-height:1.4em}
+.sec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;min-height:64px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:"";width:10px;height:10px;border-right:3px solid var(--or);border-bottom:3px solid var(--or);transform:rotate(45deg);margin:0 6px 4px 2px;flex:none;transition:transform .15s}
+.sec[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--or);color:var(--surOr,var(--surBouton));font-weight:800;display:grid;place-items:center}
+.tt{flex:1;min-width:0}
+.tt b{display:block;font-size:1.12rem;color:var(--or)}
+.tt small{display:block;color:var(--doux);font-size:.88rem}
+.etat{flex:none;font-size:.82rem;color:var(--doux);border:1px solid var(--barre);border-radius:999px;padding:2px 9px}
+.corps{padding:4px 14px 16px;border-top:1px solid var(--barre)}
+.champs{display:grid;grid-template-columns:1fr;gap:16px;margin-top:14px}
+@media(min-width:700px){.champs{grid-template-columns:1fr 1fr}}
+.champ{min-width:0}
+.champ label{display:block;font-weight:700}
+.aide{margin:2px 0 6px;font-size:.88rem;color:var(--doux)}
+.sai{position:relative}
+.sai input{width:100%;min-height:48px;background:var(--ecrit);border:1px solid var(--trait);border-radius:10px;padding:8px 12px;font-size:1.12rem}
+.sai input::placeholder{color:var(--doux);opacity:.6}
+.sai .u{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--doux);pointer-events:none;font-size:.9rem}
+.sai input[aria-invalid="true"]{border-color:var(--alerte);border-width:2px}
+.err{margin:4px 0 0;color:var(--alerte);font-size:.88rem;min-height:0}
+.err:empty{display:none}
+.puce{margin-top:6px;background:none;border:1px dashed var(--barre);border-radius:10px;padding:5px 10px;font-size:.82rem;color:var(--doux);text-align:left}
+.puce:hover{border-color:var(--or);color:var(--texte)}
+body.ex .sai input{border-style:dashed}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.nav .bt,.nav .bt2{flex:1 1 130px}
+.autres h3{margin:20px 0 4px;font-size:1rem;color:var(--or)}
+.lignes{display:grid;gap:10px;margin:10px 0}
+.lg{display:grid;grid-template-columns:1fr 110px 150px 44px;gap:8px;align-items:center}
+.lg input,.lg select{width:100%;min-height:44px;background:var(--ecrit);border:1px solid var(--trait);border-radius:10px;padding:6px 10px}
+.lg .sup{min-height:44px;width:44px;border-radius:10px;border:1px solid var(--trait);background:var(--ecrit);font-weight:800;font-size:1.2rem;padding:0}
+@media(max-width:620px){.lg{grid-template-columns:1fr 1fr}.lg .nom{grid-column:1/-1}.lg .unite{grid-column:1/-1}.lg .mont{grid-column:1/2}.lg .sup{grid-column:2/3;justify-self:end}}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.carte{background:var(--ecrit);background:color-mix(in srgb,var(--texte) 6%,transparent);border:0;border-radius:14px;padding:14px;min-width:0}
+.carte .k{display:block;font-weight:700;font-size:.95rem}
+.carte .val{display:block;font:700 clamp(1.5rem,6vw,1.9rem)/1.2 var(--fT,Georgia,"Times New Roman",serif);color:var(--resultat);margin:4px 0}
+.carte.mal .val{color:var(--alerte)}
+.carte.vide .val{font-size:1.05rem;color:var(--doux);font-family:inherit;font-weight:600}
+.carte .s{display:block;font-size:.85rem;color:var(--doux)}
+.carte .k{font-weight:600;font-size:.88rem;color:var(--doux)}
+.carte .val{font-variant-numeric:tabular-nums lining-nums}
+.hero{margin:14px 0 6px}
+.hero .carte{padding:20px 18px;background:color-mix(in srgb,var(--texte) 9%,transparent)}
+.hero .carte .val{font-size:clamp(2.2rem,10vw,3rem);color:var(--or)}
+.hero .carte.mal .val{color:var(--alerte)}
+.hero .carte .k{color:var(--texte)}
+.hero .mini{margin-top:10px}
+.alertes{display:grid;gap:8px;margin:8px 0}
+.alertes p{margin:0;padding:8px 12px;border-left:4px solid var(--alerte);background:var(--ecrit);border-radius:6px;color:var(--texte)}
+details.det{margin-top:12px;border:1px solid var(--barre);border-radius:12px}
+details.det>summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--or);min-height:44px;display:flex;align-items:center}
+.ligne{display:flex;justify-content:space-between;gap:12px;padding:6px 14px;border-top:1px solid var(--barre)}
+.ligne .l{min-width:0;flex:1}
+.ligne .v{flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.ligne.tot{font-weight:800;background:var(--ecrit)}
+.ligne.tot .v{color:var(--resultat)}
+.ligne.tot.mal .v{color:var(--alerte)}
+.couleurs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.couleurs label{display:flex;align-items:center;gap:10px;min-width:0}
+.couleurs input[type=color]{flex:none;width:48px;height:40px;padding:0;border:1px solid var(--trait);border-radius:8px;background:none;cursor:pointer}
+.themes{margin:14px 0 0;font-size:.82rem;color:var(--doux)}
+.mini{background:none;border:0;color:var(--doux);padding:6px 4px;font-size:.82rem;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.mini:hover{color:var(--texte)}
+.danger{margin-top:20px;padding-top:14px;border-top:1px solid var(--barre)}
+.pied{margin-top:22px}
+.bulles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.bulle{display:inline-flex;align-items:stretch;border:1px solid var(--trait);border-radius:999px;background:var(--carte);overflow:hidden;transition:transform .15s,box-shadow .15s;animation:entre .5s backwards;animation-delay:calc(var(--i)*45ms)}
+.bulle:hover{transform:translateY(-2px);box-shadow:0 6px 16px color-mix(in srgb,var(--or) 28%,transparent)}
+.bulle button{background:none;border:0;color:var(--texte);min-height:42px}
+.b-go{padding:0 8px 0 14px;font-weight:700;font-size:.95rem}
+.b-i{width:40px;display:grid;place-items:center;border-left:1px solid var(--barre)!important;color:var(--or)!important;padding:0}
+.b-i span{width:22px;height:22px;border:1.5px solid var(--or);border-radius:50%;font:italic 700 .85rem/1 Georgia,serif;display:grid;place-items:center}
+.b-i:hover{background:var(--barre)!important}
+.b-i[aria-expanded="true"]{background:var(--or)!important;color:var(--surOr,var(--surBouton))!important}
+.b-i[aria-expanded="true"] span{border-color:var(--surOr,var(--surBouton))}
+.bulle.attire{animation:entre .5s backwards,souffle 2.4s ease-in-out 1s infinite;animation-delay:calc(var(--i)*45ms),1s}
+.info{margin:8px 0 10px;padding:14px 16px;background:var(--carte);border:1px solid var(--trait);border-radius:14px;animation:ouvre .25s ease-out}
+.info h2{margin:0 0 8px;font-size:1.15rem;color:var(--or)}
+.info p{margin:0 0 8px}
+.info .barre{margin-top:12px}
+.haut2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 16px;flex-wrap:wrap}
+.coul{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--barre);border-radius:999px;padding:4px 14px 4px 4px;min-height:44px;color:var(--doux);font-size:.88rem;margin-top:8px;transition:border-color .15s,color .15s}
+.coul:hover,.coul[aria-expanded="true"]{border-color:var(--or);color:var(--texte)}
+.roue{width:34px;height:34px;border-radius:50%;background:conic-gradient(from 0deg,#e8c872,#ff8fa8,#7fb2ff,#8fe3b5,#e8c872);box-shadow:0 0 0 2px var(--carte);animation:tourne 14s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.pan{margin:12px 0}
+.pan>summary{display:none}
+.pan:not([open]){display:none}
+.pan h2{margin:14px 0 4px;font-size:1.15rem;color:var(--or)}
+.num.ico{background:conic-gradient(from 0deg,#e8c872,#ff8fa8,#7fb2ff,#8fe3b5,#e8c872)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;background:var(--ecrit);border:1px solid var(--barre);border-radius:999px;font-size:.88rem;color:var(--doux)}
+.chip:hover{border-color:var(--or);color:var(--texte)}
+.chip i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:inline-block}
+.cache{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.depot{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:22px 14px;border:2px dashed var(--trait);border-radius:14px;background:var(--ecrit);cursor:pointer;margin:12px 0;transition:border-color .15s,background .15s}
+.depot b{color:var(--or);font-size:1.1rem}
+.depot span{color:var(--doux);font-size:.9rem}
+.depot:hover,.depot.sur{border-color:var(--or);border-style:solid}
+.cache:focus-visible+.depot{outline:3px solid var(--or);outline-offset:2px}
+.fich{border:1px solid var(--barre);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--ecrit)}
+.fh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.fh b{min-width:0;flex:1 1 160px}
+.badge{font-size:.8rem;border:1px solid var(--barre);border-radius:999px;padding:2px 10px}
+.badge.ok{color:var(--resultat);border-color:var(--resultat)}
+.badge.non{color:var(--alerte);border-color:var(--alerte)}
+.fich .petit{margin:4px 0}
+.fl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--barre);margin-top:6px}
+.fl span{flex:1 1 220px;min-width:0}
+.fl .puce{margin:0;flex:0 1 auto}
+.notes textarea{width:100%;min-height:200px;background:var(--ecrit);border:1px solid var(--trait);border-radius:10px;padding:10px 12px;resize:vertical;line-height:1.5}
+.coche{display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer}
+.coche input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--or)}
+body.neuf #b-exemple{animation:souffle 2.2s ease-in-out infinite}
+.carte.pop{animation:pop .7s ease-out}
+.sec[open]>.corps{animation:ouvre .28s ease-out}
+.sec.flash{animation:flash 1.1s ease-out}
+.accc{padding:4px 14px 14px}
+.txr{margin:14px 0}
+.txr label{display:block;font-weight:700;font-size:.9rem;margin-bottom:4px}
+.txr input,.txr textarea,.ass textarea,.reg select,.reg .coller{width:100%;background:var(--ecrit);border:1px solid var(--trait);border-radius:10px;padding:8px 12px}
+.txr textarea,.ass textarea,.reg .coller{min-height:90px;resize:vertical;line-height:1.5}
+.reg select{min-height:44px}
+.polices{display:grid;gap:12px;margin:12px 0}
+.polices label{font-weight:700;display:block;margin-bottom:4px}
+.parts{display:grid;gap:8px;margin:10px 0}
+.part{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--barre);border-radius:10px;padding:8px 12px}
+.part span{flex:1 1 160px;min-width:0}
+.nouv{display:grid;gap:8px;margin:10px 0}
+.nouv input{width:100%;min-height:44px;background:var(--ecrit);border:1px solid var(--trait);border-radius:10px;padding:6px 12px}
+.lgc,.lgn{display:grid;gap:8px;align-items:center}
+.lgc{grid-template-columns:1fr 1fr 44px}
+.lgn{grid-template-columns:1fr 44px;align-items:start}
+.lgn .mont{grid-column:1/-1;min-height:80px;resize:vertical}
+.lgc input,.lgn input,.lgn textarea{width:100%;min-height:44px;background:var(--ecrit);border:1px solid var(--trait);border-radius:10px;padding:6px 10px}
+.lgc .sup,.lgn .sup{min-height:44px;width:44px;border-radius:10px;border:1px solid var(--trait);background:var(--ecrit);font-weight:800;font-size:1.2rem;padding:0}
+@media(max-width:620px){.lgc{grid-template-columns:1fr 44px}.lgc .nom{grid-column:1/-1}.lgc .mont{grid-column:1/2}}
+.ajouts{margin-top:10px}
+.ajouts .barre{margin-top:8px}
+.rep{margin:12px 0;padding:12px 14px;background:var(--ecrit);border:1px solid var(--barre);border-radius:12px;white-space:pre-wrap;min-height:2.5em}
+.rep:empty{display:none}
+.rep a,.src a{color:var(--or)}
+.aideb ul{margin:4px 0 8px;padding-left:20px}
+.aideb li{margin:4px 0}
+.aideb p{margin:6px 0}
+.src{font-size:.85rem;color:var(--doux);margin:6px 0}
+@keyframes appel{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 7px var(--barre)}}
+.bt.pret{animation:appel 1.8s ease-in-out infinite}
+.etat.ok{background:var(--or);color:var(--surOr);border-color:var(--or);font-weight:700}
+.hero:not([hidden]){animation:ouvre .35s ease-out}
+@keyframes brille{0%{background-position:130% 0}60%,100%{background-position:-130% 0}}
+@keyframes halo{0%,100%{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--or) 30%,transparent))}50%{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--or) 70%,transparent))}}
+@keyframes scintille{0%,100%{opacity:.15;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+@keyframes entre{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes souffle{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--or) 55%,transparent)}60%{box-shadow:0 0 0 9px transparent}}
+@keyframes eclat{0%,55%{background-position:-160% 0}100%{background-position:160% 0}}
+@keyframes pop{0%{transform:scale(.97);box-shadow:0 0 0 0 color-mix(in srgb,var(--resultat) 60%,transparent)}100%{transform:none;box-shadow:0 0 0 10px transparent}}
+@keyframes ouvre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes flash{0%,100%{box-shadow:0 12px 32px rgba(0,0,0,.2)}30%{box-shadow:0 0 0 4px color-mix(in srgb,var(--or) 70%,transparent)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.bt,.bulle,.bulle.attire,.carte.pop,.bt.pret,.hero,.sec[open]>.corps,.sec.flash,.info,body.neuf #b-exemple,.roue{animation:none!important}.etin{animation:none;opacity:.8}}
+</style></head>
+<body>
+<div class="w">
+<header>
+<div class="haut2"><div class="gauche"><div class="titre"><h1 class="nom" id="h-nom">Exauce</h1><span class="etin e1" aria-hidden="true">✦</span><span class="etin e2" aria-hidden="true">✦</span></div>
+<p class="sur" id="h-sur">Calculateur de marges</p>
+</div>
+<button type="button" class="coul" id="b-coul" aria-expanded="false" aria-controls="s-couleurs"><i class="roue" aria-hidden="true"></i><span id="h-coul">Réglages</span></button>
+</div>
+<div id="haut"></div>
+<p class="sous" id="h-sous">Écris tes montants. Le calcul se fait tout seul.</p>
+<div class="barre">
+<button type="button" class="bt2" id="b-annuler">Annuler</button>
+<button type="button" class="bt2" id="b-retablir">Rétablir</button>
+<button type="button" class="bt2" id="b-exemple">Voir un exemple</button>
+<button type="button" class="bt" id="b-install" hidden>Installer comme application</button>
+</div>
+<div class="barre" style="gap:4px;margin:0">
+<button type="button" class="mini" id="b-ouvrir">Tout ouvrir</button>
+<button type="button" class="mini" id="b-fermer">Tout fermer</button>
+<button type="button" class="mini" id="b-enreg">Enregistrer maintenant</button>
+</div>
+<p class="petit" id="etat" aria-live="polite">Tout s’enregistre tout seul sur cet appareil.</p>
+<div class="ban" id="ban" hidden><p><b>Tu regardes un exemple.</b> Ces chiffres sont inventés et ne sont pas enregistrés.</p><button type="button" class="bt" id="b-retour">Revenir à mes chiffres</button></div>
+<p class="petit" id="h-bulles">Touche une bulle pour aller là-bas. Le petit « i » t’explique tout.</p>
+<nav class="bulles" id="bulles" aria-label="Aller à une partie"></nav>
+<div class="info" id="info" hidden></div>
+<div class="hero" id="hero" hidden aria-live="polite"></div>
+</header>
+<main id="secs"></main>
+<p class="petit pied">Les montants proposés (1,5 %, 0,25 €, 27 €, 12,3 %) viennent de shopify.com/fr/tarifs et de service-public.gouv.fr, lus le 20/12/2026. Vérifie les tiens : ils peuvent changer.</p>
+</div>
+
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":[]}</script>
+<script id="moteur">
+/* Le moteur de calcul : aucune page, aucun réseau, rien que des nombres. */
+window.COMPTA=(function(){
+'use strict';
+function parseNum(s,max){
+ s=String(s==null?'':s).replace(/[\u00a0\u202f\s€%]/g,'').replace(/[\u2212\u2013\u2014]/g,'-');
+ if(s==='')return{vide:true,v:null,err:null};
+ var bad='Écris un nombre, par exemple 12,50.';
+ if(s.charAt(0)==='-')return{vide:false,v:null,err:'Écris un nombre sans le signe moins.'};
+ if(!/^[\d.,]+$/.test(s))return{vide:false,v:null,err:bad};
+ var dec=Math.max(s.lastIndexOf(','),s.lastIndexOf('.')),ent,fr;
+ if(dec<0){ent=s;fr=''}else{
+  var av=s.slice(0,dec);
+  if(/[.,]/.test(av)&&!/^\d{1,3}([.,]\d{3})+$/.test(av))return{vide:false,v:null,err:bad};
+  ent=av.replace(/[.,]/g,'');fr=s.slice(dec+1);
+ }
+ if(!/^\d*$/.test(ent)||!/^\d*$/.test(fr)||(ent===''&&fr===''))return{vide:false,v:null,err:bad};
+ var v=parseFloat((ent||'0')+'.'+(fr||'0'));
+ if(!isFinite(v)||v>1e9)return{vide:false,v:null,err:'Ce nombre est trop grand.'};
+ if(max!=null&&v>max)return{vide:false,v:null,err:'Un pourcentage va de 0 à '+max+'.'};
+ return{vide:false,v:v,err:null};
+}
+function nf(x,mi,ma){return x.toLocaleString('fr-FR',{minimumFractionDigits:mi,maximumFractionDigits:ma}).replace(/[\u00a0\u202f]/g,'\u202f')}
+function eur(x){
+ if(typeof x!=='number'||!isFinite(x))return'à compléter';
+ var r=Math.round(Math.abs(x)*100)/100;
+ return(x<0&&r>0?'\u2212':'')+nf(r,2,2)+'\u202f€';
+}
+function pct(x){
+ if(typeof x!=='number'||!isFinite(x))return'à compléter';
+ var r=Math.round(Math.abs(x)*1000)/10;
+ return(x<0&&r>0?'\u2212':'')+nf(r,0,1)+'\u202f%';
+}
+function calc(n,customs){
+ function g(k){var x=n[k];return(typeof x==='number'&&isFinite(x))?x:0}
+ var prix=g('prix');
+ if(!(prix>0))return null;
+ var t=g('tva')/100,enc=prix+g('portClient'),ht=enc/(1+t);
+ var achat=g('achat')+g('transport');
+ var brute=ht-achat;
+ var pay=g('payPct')/100*enc+g('payFixe');
+ var ret=g('retPct')/100*g('retPerte'),lit=g('litPct')/100*g('litPerte');
+ var cot=g('cotis')/100*ht;
+ var cC=0,cP=0,cM=0;
+ (customs||[]).forEach(function(c){
+  if(!c||typeof c.m!=='number'||!isFinite(c.m))return;
+  if(c.u==='commande')cC+=c.m;else if(c.u==='pct')cP+=c.m;else if(c.u==='mois')cM+=c.m;
+ });
+ var autres=cC+cP/100*ht,liv=g('livraison'),emb=g('emballage');
+ var cas=g('casse')/100*achat,chg=g('change')/100*enc,benefV=g('benef')/100*ht;
+ var contrib=brute-liv-emb-pay-ret-lit-cot-autres-cas-chg;
+ var fixesMois=g('abo')+g('apps')+cM,cmd=g('cmdMois');
+ var fixesCmd=cmd>0?fixesMois/cmd:0;
+ var nette=contrib-fixesCmd,pub=g('pub');
+ return{enc:enc,ht:ht,tva:enc-ht,achat:achat,brute:brute,liv:liv,emb:emb,pay:pay,ret:ret,lit:lit,cot:cot,autres:autres,cas:cas,chg:chg,
+  contrib:contrib,fixesMois:fixesMois,fixesCmd:fixesCmd,fixesNon:(fixesMois>0&&!(cmd>0)),nette:nette,pub:pub,pubOn:pub>0,apres:nette-pub,
+  benefOn:g('benef')>0,rach:g('rachats'),ltv:g('rachats')>0?contrib*g('rachats'):null,cac:g('cac')>0?g('cac'):(pub>0?pub:null),cacAuto:!(g('cac')>0)&&pub>0,benefV:benefV,pubCible:Math.max(0,contrib-benefV),roasCible:(contrib-benefV)>0?enc/(contrib-benefV):null,
+  pubMax:Math.max(0,contrib),roas:contrib>0?enc/contrib:null,
+  seuil:contrib>0?(fixesMois<=0?0:Math.ceil(fixesMois/contrib-1e-9)):null};
+}
+/* Le petit calculateur de ROAS break-even : 4 montants, rien d’autre. ROAS = ventes ÷ pub. Équilibre : ventes ÷ ce qu’il reste avant la pub. */
+function roasSimple(n){
+ function g(k){var x=n[k];return(typeof x==='number'&&isFinite(x))?x:0}
+ var prix=g('r_prix');
+ if(!(prix>0))return null;
+ var enc=prix+g('r_port'),cout=g('r_prod')+g('r_liv'),marge=enc-cout;
+ return{enc:enc,cout:cout,marge:marge,pctMarge:marge/enc,pubMax:Math.max(0,marge),roas:marge>0?enc/marge:null};
+}
+/* ---------- lire un fichier CSV : on cherche des colonnes connues (prix, coût, livraison, pub…) ---------- */
+function normal(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function decouper(texte){
+ var tx=String(texte).replace(/^\uFEFF/,''),prem=tx.split(/\r?\n/)[0]||'',d=',',bn=-1;
+ [',',';','\t'].forEach(function(x){var n=0,q=false;for(var i=0;i<prem.length;i++){var c=prem.charAt(i);if(c==='"')q=!q;else if(!q&&c===x)n++}if(n>bn){bn=n;d=x}});
+ var rows=[],row=[],cur='',q=false,L=tx.length;
+ for(var i=0;i<L&&rows.length<50000;i++){
+  var c=tx.charAt(i);
+  if(q){if(c==='"'){if(tx.charAt(i+1)==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"')q=true;
+  else if(c===d){row.push(cur);cur=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&tx.charAt(i+1)==='\n')i++;row.push(cur);cur='';rows.push(row);row=[]}
+  else cur+=c;
+ }
+ if(cur!==''||row.length){row.push(cur);rows.push(row)}
+ return{rows:rows,delim:d};
+}
+function nombre(s,d){
+ s=String(s==null?'':s).replace(/[\u00a0\u202f\s€$£%]/g,'').replace(/^[A-Za-z]{3}(?=\d)/,'');
+ if(!/^-?[\d.,]+$/.test(s)||!/\d/.test(s))return null;
+ var neg=s.charAt(0)==='-';if(neg)s=s.slice(1);
+ var pc=s.lastIndexOf('.'),vc=s.lastIndexOf(',');
+ if(pc>=0&&vc>=0){var m=Math.max(pc,vc);s=s.slice(0,m).replace(/[.,]/g,'')+'.'+s.slice(m+1)}
+ else if(vc>=0){
+  if(d===','&&/^\d{1,3}(,\d{3})+$/.test(s))s=s.replace(/,/g,'');
+  else if((s.match(/,/g)||[]).length>1)return null;
+  else s=s.replace(',','.');
+ }else if(pc>=0&&(s.match(/\./g)||[]).length>1){
+  if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');else return null;
+ }
+ var v=parseFloat(s);return isFinite(v)?(neg?-v:v):null;
+}
+var TYPES=[
+ ['prix',/^(lineitem price|variant price|prix de vente|prix unitaire|prix ttc|unit price|price|prix)( |$)/],
+ ['cout',/^(cost per item|cout par article|cout unitaire|cout du produit|cout d achat|prix d achat|cost of goods sold|cost of goods|cogs)( |$)/],
+ ['livClient',/^(shipping|shipping price|frais de livraison|frais de port|livraison|expedition)$/],
+ ['total',/^(total|total ttc|montant total|total price)$/],
+ ['remb',/^(refunded amount|montant rembourse|montant du remboursement|remboursement|refund)$/],
+ ['depense',/^(amount spent|montant depense|depenses?|spend)( |$)/],
+ ['valeur',/^(purchases conversion value|purchase conversion value|website purchases conversion value|valeur de conversion des achats|valeur de conversion|conversion value|valeur des achats|revenue)( |$)/],
+ ['roas',/^(purchase roas|website purchase roas|roas|retour sur depenses publicitaires|retour sur les depenses)( |$)/],
+ ['commandes',/^(purchases|achats|orders|commandes|nombre de commandes)$/]
+];
+function analyser(texte){
+ var p=decouper(texte),rows=p.rows,cols=[];
+ if(rows.length<2)return{ok:false,lignes:Math.max(0,rows.length-1),cols:cols};
+ var tete=rows[0].map(normal);
+ TYPES.forEach(function(T){
+  for(var j=0;j<tete.length;j++){
+   if(!T[1].test(tete[j]))continue;
+   var vals=[];
+   for(var r=1;r<rows.length;r++){var c=rows[r][j];if(c==null||String(c).trim()==='')continue;var x=nombre(c,p.delim);if(x!==null)vals.push(x)}
+   if(T[0]==='prix'||T[0]==='cout')vals=vals.filter(function(x){return x>0});
+   if(!vals.length)continue;
+   var tot=vals.reduce(function(a,b){return a+b},0);
+   cols.push({cle:T[0],col:String(rows[0][j]).slice(0,60),nb:vals.length,moy:tot/vals.length,tot:tot,pos:vals.filter(function(x){return x>0}).length});
+   break;
+  }
+ });
+ return{ok:cols.some(function(c){return c.cle!=='total'}),lignes:rows.length-1,cols:cols};
+}
+return{parseNum:parseNum,nf:nf,eur:eur,pct:pct,calc:calc,roasSimple:roasSimple,analyser:analyser,nombre:nombre,decouper:decouper};
+})();
+</script>
+
+<script id="page">
+(function(){
+'use strict';
+var M=window.COMPTA,KEY='comptable-soeur-v1';
+var $=function(id){return document.getElementById(id)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+/* ---------- les cases : une phrase simple par case ---------- */
+var BASE=[
+ {id:'couleurs',libre:true,t:'Couleurs et réglages',s:'Change ce que tu veux'},
+ {id:'produit',t:'Le produit',s:'Ce que ça te coûte avant de vendre'},
+ {id:'vente',t:'La vente',s:'Ce que la cliente paie'},
+ {id:'shopify',t:'Shopify et paiement',s:'Les frais du site'},
+ {id:'oublis',t:'Retours, litiges et cotisations',s:'Ce qu’on oublie souvent'},
+ {id:'pub',t:'La pub',s:'Facultatif'},
+ {id:'res',t:'Ton résultat',s:'Ce qu’il te reste'},
+ {id:'roas',t:'Calculateur de ROAS break-even',s:'Combien de pub tu peux payer, en 4 cases'},
+ {id:'fichiers',t:'Mes fichiers',s:'Dépose un fichier, la page le lit'},
+ {id:'notes',t:'Mes notes',s:'Rien que pour toi, enregistré'},
+ {id:'envoi',t:'Envoyer à Trésor',s:'Ton travail, rangé, en un clic'},
+ {id:'mots',t:'C’est quoi ces mots ?',s:'Toutes les cases expliquées simplement'},
+ {id:'assistant',t:'Demander à l’assistant',s:'Une question ? Claude répond'},
+ {id:'aide',t:'Aide et mode d’emploi',s:'Tout expliquer, de A à Z'}
+];
+var SECS=[],ORDRE=[];
+var INFOS={
+ couleurs:{b:'Réglages',q:'L’endroit où tu changes tout dans la page : les couleurs, les polices, tous les textes, et où tu ajoutes tes propres frais, cases et parties.',f:'Ouvre-le avec le bouton rond en haut à droite. Choisis ce que tu veux changer : tout se change tout de suite, et « Enregistrer maintenant » garde le tout.',p:'Pour que la page soit à toi : tes mots, tes couleurs, tes ajouts.'},
+ produit:{b:'Produit',q:'Tout ce que le produit te coûte avant d’être vendu.',f:'Écris, pour 1 seul produit, ce que tu paies ton fournisseur, le transport jusqu’à chez toi, l’emballage, et la livraison que tu paies pour envoyer le colis. Prends les chiffres sur tes factures. Pas sûre ? Écris ton meilleur chiffre, tu pourras le changer.',p:'C’est la base : on ne peut pas savoir ce qu’on gagne sans savoir ce que ça coûte.'},
+ vente:{b:'Vente',q:'Ce que la cliente paie pour acheter.',f:'Écris le prix affiché sur le site (TVA comprise), la TVA si tu en factures (sinon laisse vide), et ce que la cliente paie en plus pour la livraison (vide si c’est offert).',p:'On compare ce qui rentre avec ce qui sort. La TVA est retirée du calcul, car elle va à l’État : ce n’est pas ton argent.'},
+ shopify:{b:'Shopify',q:'Les frais du site de vente (Shopify) et de ses outils.',f:'Écris le pourcentage et le petit montant que Shopify prend à chaque paiement, l’abonnement du mois, tes applications, et le nombre de commandes par mois. Les petits boutons proposent les tarifs officiels : clique dessus si ça correspond à ton cas.',p:'Chaque vente paie un peu Shopify, et chaque mois il y a des frais même sans vente. On les partage entre les commandes pour voir le vrai coût d’une vente.'},
+ oublis:{b:'Oublis',q:'Les frais qu’on oublie souvent, et qui mangent le bénéfice.',f:'Écris combien de commandes sont remboursées, combien de paiements sont contestés, les produits perdus ou cassés, le change si tu vends en dollars, et tes cotisations de micro-entrepreneur. Un frais manque ? Clique sur « Ajouter un frais ».',p:'Beaucoup de gens croient gagner de l’argent, puis découvrent que ces frais effacent leur bénéfice. Mieux vaut les voir tout de suite.'},
+ pub:{b:'Pub',q:'Ce que tu paies à Meta (Facebook, Instagram) pour obtenir une vente.',f:'Facultatif. Écris ce que coûte 1 vente en pub. Tu peux aussi écrire le bénéfice que tu veux garder : la page te dit alors à quel ROAS viser.',p:'La pub est souvent le plus gros frais. Avec elle, tu vois s’il te reste de l’argent ou non.'},
+ res:{b:'Résultat',q:'Le résultat : ce qu’il te reste vraiment sur chaque vente.',f:'Rien à écrire. Lis les grands chiffres : vert, c’est bon ; rouge, tu perds de l’argent. « Voir le détail ligne par ligne » montre chaque étape du calcul.',p:'C’est le but de tout : savoir combien il te reste sur chaque vente, et combien de pub tu peux payer sans perdre.'},
+ roas:{b:'ROAS',q:'Un petit calcul rapide en 4 cases : le ROAS break-even, c’est-à-dire le ROAS minimum pour ne pas perdre d’argent.',f:'Écris le prix de vente, la livraison payée par la cliente, le coût du produit et le coût de la livraison. Le résultat apparaît tout seul. Clique sur « C’est quoi un ROAS break-even ? » pour l’explication.',p:'C’est le chiffre que les gens de la pub regardent en premier : si leurs pubs font moins que ce chiffre, ils perdent de l’argent.'},
+ fichiers:{b:'Fichiers',q:'Un endroit pour déposer un fichier (une liste de ventes, de produits ou de pubs) : la page le lit toute seule.',f:'Clique sur « Choisir un fichier » et prends un fichier CSV (c’est le format que Shopify et Meta proposent pour exporter). La page dit si c’est en rapport avec le calcul. Si oui, elle montre les chiffres trouvés et te propose de les mettre dans les cases. Sinon elle écrit « rien à voir ».',p:'Pour ne pas tout recopier à la main. Le fichier reste sur ton appareil : la page n’en garde que le résumé.'},
+ notes:{b:'Notes',q:'Un carnet rien que pour toi.',f:'Écris ce que tu veux : questions pour Trésor, choses à vérifier, rappels. Tout s’enregistre tout seul.',p:'Pour ne rien oublier. Tes notes ne partent pas chez Trésor, sauf si tu coches la case « Joindre mes notes au rapport ».'},
+ envoi:{b:'Envoyer',q:'L’endroit où tout ton travail est rangé pour Trésor.',f:'Lis le rapport. Ajoute un mot si tu veux. Clique sur « Envoyer à Trésor » (s’il apparaît) ou sur « Copier le rapport », puis colle-le dans un message.',p:'Trésor reçoit un résumé propre, avec les chiffres et le résultat, sans avoir à te poser de questions.'},
+ mots:{b:'Mots',q:'Le petit dictionnaire de tous les mots difficiles.',f:'Clique sur un mot pour lire sa définition simple, avec un exemple.',p:'Pour ne jamais être perdue : chaque mot du calculateur est expliqué.'},
+ assistant:{b:'Assistant',q:'Un endroit pour poser une question à Claude (une intelligence artificielle) sur tes chiffres ou sur un mot que tu ne comprends pas.',f:'Écris ta question, coche si tu veux joindre tes chiffres, puis clique sur le bouton. La réponse s’affiche juste dessous. Il marche seulement quand la page est ouverte dans Claude.',p:'Pour avoir de l’aide tout de suite, sans attendre une personne.'},
+ aide:{b:'Aide',q:'Le mode d’emploi complet, de A à Z.',f:'Clique sur un titre pour lire. Tu y trouves : comment commencer, comment avoir la page sur ton téléphone et sur ton ordinateur, comment tout personnaliser, ce que les experts regardent et ce qu’on oublie souvent.',p:'Pour que tu puisses tout faire toute seule, même sans personne à côté.'}
+};
+var TLAB={prix:'Prix de vente',cout:'Coût du produit',livClient:'Livraison payée par les clientes',total:'Total des commandes',remb:'Remboursements',depense:'Dépense en pub',valeur:'Ventes attribuées à la pub',roas:'ROAS',commandes:'Ventes (pub)'};
+var CH=[
+ {k:'achat',s:'produit',l:'Prix d’achat du produit',a:'Ce que tu paies ton fournisseur pour 1 produit.',u:'€',ph:'4,80'},
+ {k:'transport',s:'produit',l:'Transport jusqu’à toi',a:'Ce que coûte l’arrivée de 1 produit chez toi (transport, douane). Facture pour 100 produits : divise par 100.',u:'€',ph:'1,20'},
+ {k:'emballage',s:'produit',l:'Emballage',a:'Boîte, sachet ou carton pour 1 commande.',u:'€',ph:'0,40'},
+ {k:'livraison',s:'produit',l:'Livraison que tu paies',a:'Ce que tu paies pour envoyer 1 colis à la cliente.',u:'€',ph:'3,50'},
+ {k:'prix',s:'vente',l:'Prix de vente',a:'Le prix payé par la cliente, TVA comprise, sans la livraison.',u:'€',ph:'29,90'},
+ {k:'tva',s:'vente',l:'TVA (facultatif)',a:'Laisse vide s’il n’y a pas de TVA. Sinon écris le taux, par exemple 20.',u:'%',ph:'20',max:100},
+ {k:'portClient',s:'vente',l:'Livraison payée par la cliente',a:'Ce que la cliente paie en plus pour la livraison. Vide si c’est offert.',u:'€',ph:'4,90'},
+ {k:'payPct',s:'shopify',l:'Frais de paiement en pourcentage',a:'Le pourcentage que Shopify prend sur chaque vente.',u:'%',ph:'1,5',max:100,sg:['1,5','Mettre 1,5 % (forfait Basic)']},
+ {k:'payFixe',s:'shopify',l:'Frais de paiement fixes',a:'Le petit montant pris sur chaque commande, en plus du pourcentage.',u:'€',ph:'0,25',sg:['0,25','Mettre 0,25 €']},
+ {k:'abo',s:'shopify',l:'Abonnement Shopify',a:'Ce que Shopify te prend chaque mois.',u:'€ par mois',ph:'27',sg:['27','Mettre 27 € (Basic, payé à l’année)']},
+ {k:'apps',s:'shopify',l:'Applications et outils',a:'Le total de tes applications et abonnements pour le site.',u:'€ par mois',ph:'30'},
+ {k:'cmdMois',s:'shopify',l:'Commandes par mois',a:'Combien de commandes tu reçois en moyenne. Sert à partager les frais du mois.',u:'commandes',ph:'150'},
+ {k:'retPct',s:'oublis',l:'Commandes remboursées',a:'Sur 100 commandes, combien sont remboursées ?',u:'%',ph:'3',max:100},
+ {k:'retPerte',s:'oublis',l:'Perte par remboursement',a:'Ce que tu perds à chaque remboursement. Si tu ne récupères pas le produit, mets le prix de vente.',u:'€',ph:'25'},
+ {k:'litPct',s:'oublis',l:'Paiements contestés à la banque',a:'Sur 100 commandes, combien sont contestées par la cliente auprès de sa banque ?',u:'%',ph:'0,3',max:100},
+ {k:'litPerte',s:'oublis',l:'Perte par contestation perdue',a:'Le prix de vente plus les frais demandés. Le montant est dans Shopify.',u:'€',ph:'45'},
+ {k:'casse',s:'oublis',l:'Produits perdus ou cassés',a:'Sur 100 produits, combien sont perdus, cassés ou jamais arrivés ? On compte ce qu’ils t’ont coûté.',u:'%',ph:'2',max:100},
+ {k:'change',s:'oublis',l:'Frais de change (facultatif)',a:'Seulement si tu vends ou tu paies en dollars ou dans une autre monnaie. Le pourcentage pris sur le change. Vide si tout est en euros.',u:'%',ph:'1',max:100},
+ {k:'cotis',s:'oublis',l:'Cotisations du micro-entrepreneur',a:'Un pourcentage de ce que tu encaisses, TVA exclue. Avec l’aide à la création (Acre), ton taux est plus bas.',u:'%',ph:'12,3',max:100,sg:['12,3','Mettre 12,3 % (vente de marchandises, 2026)']},
+ {k:'pub',s:'pub',l:'Pub par vente',a:'Ce que Meta te coûte pour obtenir 1 vente. Vide : tu vois le résultat avant la pub.',u:'€',ph:'12'},
+ {k:'benef',s:'pub',l:'Bénéfice que tu veux garder (facultatif)',a:'Sur 100 € encaissés sans TVA, combien veux-tu qu’il te reste après la pub ? La page te donne alors le ROAS à viser.',u:'%',ph:'10',max:100},
+ {k:'rachats',s:'pub',l:'Commandes par cliente, sur toute sa vie (facultatif)',a:'En moyenne, combien de fois une cliente commande chez toi ? Écris 1 si elle n’achète qu’une fois.',u:'commandes',ph:'1,3'},
+ {k:'cac',s:'pub',l:'Coût pour gagner une cliente (facultatif)',a:'Ce que tu dépenses en pub pour gagner 1 nouvelle cliente. Vide : la page prend ta « Pub par vente ».',u:'€',ph:'15'},
+ {k:'r_prix',s:'roas',l:'Prix de vente',a:'Le prix affiché sur le site, celui que la cliente paie pour 1 produit.',u:'€',ph:'150'},
+ {k:'r_port',s:'roas',l:'Livraison payée par la cliente',a:'Ce que la cliente paie en plus pour la livraison. 0 si c’est offert.',u:'€',ph:'5'},
+ {k:'r_prod',s:'roas',l:'Coût du produit',a:'Ce que tu paies ton fournisseur pour 1 produit.',u:'€',ph:'60'},
+ {k:'r_liv',s:'roas',l:'Coût de la livraison',a:'Ce que toi tu paies pour envoyer 1 colis à la cliente.',u:'€',ph:'10'}
+];
+var MOTS=[
+ ['ROAS','ROAS veut dire « retour sur dépenses de pub ». C’est combien de ventes tu fais pour 1 € de pub. Exemple : 2 € de pub et 6 € de ventes, c’est un ROAS de 3.'],
+ ['Break-even (équilibre)','Break-even veut dire « ni gain ni perte ». C’est le point où tu ne gagnes rien et tu ne perds rien.'],
+ ['ROAS break-even (ROAS d’équilibre)','C’est le ROAS minimum pour ne pas perdre d’argent. En dessous, tu perds. Au-dessus, tu gagnes. Exemple : 1,82 veut dire que pour 1 € de pub, il faut 1,82 € de ventes. Calcul : ce que la cliente paie, divisé par ce qu’il te reste avant la pub.'],
+ ['Pub maximum par vente','Le plus que tu peux payer pour obtenir 1 vente sans perdre d’argent. C’est ce qu’il te reste avant la pub.'],
+ ['Prix de vente','Le prix affiché sur le site, celui que la cliente paie pour le produit. Ce n’est pas ce que tu paies à ton fournisseur.'],
+ ['Prix d’achat ou coût du produit','Ce que tu paies à ton fournisseur pour 1 produit. C’est une dépense pour toi.'],
+ ['Livraison payée par la cliente','Ce que la cliente paie en plus pour recevoir son colis (les frais de port qu’on lui facture). C’est un gain pour toi. Si la livraison est offerte, mets 0.'],
+ ['Coût de la livraison (livraison que tu paies)','Ce que toi tu paies au transporteur pour envoyer 1 colis. C’est une dépense pour toi. Ce n’est pas la même chose que la livraison payée par la cliente.'],
+ ['Marge brute','Le prix de vente sans la TVA, moins ce que le produit t’a coûté. Les autres frais ne sont pas encore retirés.'],
+ ['Il te reste (marge nette)','Ce qu’il te reste vraiment sur 1 vente, après tous les frais : produit, livraison, paiement, remboursements, cotisations et frais du mois.'],
+ ['TVA','Un impôt déjà compris dans le prix payé par la cliente. Tu le reverses à l’État : ce n’est pas ton bénéfice. Laisse la case vide si tu n’en factures pas.'],
+ ['Frais de paiement','Ce que Shopify prend à chaque paiement par carte : un pourcentage, plus un petit montant fixe.'],
+ ['Frais du mois','Ce que tu paies chaque mois même sans vente (abonnement Shopify, applications). On les partage entre les commandes du mois.'],
+ ['Remboursement et paiement contesté','Un remboursement : la cliente est remboursée. Un paiement contesté : la cliente demande à sa banque de récupérer son argent. Dans les deux cas, tu perds de l’argent sur ces commandes.'],
+ ['Cotisations du micro-entrepreneur','Ce que tu verses à l’Urssaf : un pourcentage de ce que tu encaisses, sans la TVA.'],
+ ['Commandes par mois pour ne pas perdre','Le nombre de ventes dont tu as besoin chaque mois pour payer les frais du mois.'],
+ ['ROAS à viser','Le ROAS dont tu as besoin pour garder le bénéfice que tu veux. Il est plus haut que le ROAS d’équilibre, puisque tu veux gagner de l’argent, pas seulement ne pas en perdre.'],
+ ['Produits perdus ou cassés','Des produits qui n’arrivent pas ou qui arrivent abîmés. Tu ne peux pas les vendre, mais tu les as payés : c’est une perte à compter.'],
+ ['Frais de change','Ce que prend la banque ou le site quand on change une monnaie en une autre, par exemple des dollars en euros.'],
+ ['Fichier CSV','Un tableau enregistré en simple texte, que Shopify, Meta ou Excel savent exporter. Chaque ligne est une vente ou une pub, chaque colonne un chiffre.'],
+ ['LTV (valeur d’une cliente)','Ce qu’une cliente te rapporte sur toute sa vie de cliente. Ici : ce qu’il te reste avant la pub sur une commande, multiplié par le nombre de commandes qu’elle passe en moyenne. Les frais du mois ne sont pas comptés.'],
+ ['CAC (coût pour gagner une cliente)','Ce que tu dépenses en pub pour gagner 1 nouvelle cliente. Si tu ne l’écris pas, la page prend ta « Pub par vente », comme si chaque vente était une nouvelle cliente.']
+];
+var UNITES=[['commande','€ par commande'],['mois','€ par mois'],['pct','% du prix sans TVA']];
+var EXEMPLE={v:{achat:'4,80',transport:'1,20',emballage:'0,40',livraison:'3,50',prix:'29,90',tva:'20',portClient:'4,90',payPct:'1,5',payFixe:'0,25',abo:'27',apps:'30',cmdMois:'150',retPct:'3',retPerte:'25',litPct:'0,3',litPerte:'45',cotis:'12,3',casse:'2',benef:'10',rachats:'1,3',cac:'15',pub:'12',r_prix:'150',r_port:'5',r_prod:'60',r_liv:'10'},
+ custom:[{n:'Exemple : sac d’envoi',m:'0,15',u:'commande'}]};
+
+/* ---------- couleurs : 9 couleurs, chacune avec son nom ---------- */
+var NOMS=[['texte','Couleur de l’écriture'],['fond','Couleur de l’arrière-plan'],['carte','Cartes'],['or','Titres et or'],['trait','Traits'],['bouton','Boutons'],['ecrit','Cases de saisie'],['resultat','Résultats'],['alerte','Alerte']];
+var PRE={'Bordeaux et or':{fond:'#4a0d1b',carte:'#5e1626',texte:'#f7dcc6',or:'#e8c872',trait:'#c9a24b',ecrit:'#3a0914',bouton:'#e8c872',resultat:'#f7dcc6',alerte:'#ff9d8a'},
+ 'Noir et blanc':{fond:'#000000',carte:'#111111',texte:'#ffffff',or:'#ff8fa8',trait:'#5a5a5a',ecrit:'#1a1a1a',bouton:'#ff8fa8',resultat:'#8fe3a0',alerte:'#ff7a7a'},
+ 'Nuit bleue':{fond:'#0b1330',carte:'#14204a',texte:'#e8eefc',or:'#7fb2ff',trait:'#3a5aa8',ecrit:'#0a1028',bouton:'#7fb2ff',resultat:'#8fe3b5',alerte:'#ff9b8f'},
+ 'Crème':{fond:'#f6efe4',carte:'#fffaf1',texte:'#2b1b1b',or:'#8a1f3a',trait:'#c9a98a',ecrit:'#ffffff',bouton:'#8a1f3a',resultat:'#1f7a3d',alerte:'#b3261e'}};
+function lum(h){var n=parseInt(h.slice(1),16);return(0.299*((n>>16)&255)+0.587*((n>>8)&255)+0.114*(n&255))/255}
+function melange(a,b,t){var A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),o='#';[16,8,0].forEach(function(s){var x=Math.round(((A>>s)&255)*(1-t)+((B>>s)&255)*t);o+=('0'+x.toString(16)).slice(-2)});return o}
+
+/* ---------- textes que la comptable peut changer : T donne sa version, sinon l’original ---------- */
+function T(k,d){var v=S.textes[k];return(typeof v==='string'&&v.trim()!=='')?v:d}
+var UIL=[
+ ['nom','En-tête','Le grand titre','Exauce'],
+ ['sur','En-tête','Sous le grand titre','Calculateur de marges'],
+ ['sous','En-tête','Phrase d’accueil','Écris tes montants. Le calcul se fait tout seul.'],
+ ['bulles','En-tête','Phrase au-dessus des bulles','Touche une bulle pour aller là-bas. Le petit « i » t’explique tout.'],
+ ['reglages','Boutons','Bouton rond en haut à droite','Réglages'],
+ ['annuler','Boutons','Bouton Annuler','Annuler'],
+ ['retablir','Boutons','Bouton Rétablir','Rétablir'],
+ ['exemple','Boutons','Bouton Voir un exemple','Voir un exemple'],
+ ['ouvrir','Boutons','Bouton Tout ouvrir','Tout ouvrir'],
+ ['fermer','Boutons','Bouton Tout fermer','Tout fermer'],
+ ['enreg','Boutons','Bouton Enregistrer maintenant','Enregistrer maintenant'],
+ ['suivant','Boutons','Bouton Suivant','Suivant'],
+ ['prec','Boutons','Bouton Précédent','Précédent'],
+ ['envoyer','Boutons','Bouton d’envoi du rapport','Envoyer à Trésor'],
+ ['copier','Boutons','Bouton Copier le rapport','Copier le rapport'],
+ ['raz','Boutons','Bouton Réinitialiser (ROAS)','Réinitialiser'],
+ ['frais','Boutons','Bouton Ajouter un frais','Ajouter un frais'],
+ ['fichier','Boutons','Bouton de dépôt de fichier','Choisir un fichier'],
+ ['demander','Boutons','Bouton de l’assistant','Demander à Claude'],
+ ['c_avant','Résultats','Carte : il te reste avant la pub','Il te reste par vente, avant la pub'],
+ ['c_apres','Résultats','Carte : il te reste après la pub','Il te reste par vente, après la pub'],
+ ['c_pubmax','Résultats','Carte : pub maximum','Pub maximum par vente'],
+ ['c_roas','Résultats','Carte : ROAS d’équilibre','ROAS d’équilibre'],
+ ['c_cible','Résultats','Carte : ROAS à viser','ROAS à viser, pour garder'],
+ ['c_pubcible','Résultats','Carte : pub à ne pas dépasser','Pub à ne pas dépasser, pour garder'],
+ ['c_seuil','Résultats','Carte : commandes par mois','Commandes par mois pour ne pas perdre'],
+ ['c_roasbe','Résultats','Carte du petit calculateur : ROAS','ROAS break-even'],
+ ['c_ltv','Résultats','Carte : valeur d’une cliente','Valeur d’une cliente (LTV)'],
+ ['c_cac','Résultats','Carte : coût pour gagner une cliente','Coût pour gagner une cliente (CAC)'],
+ ['c_ltvreste','Résultats','Carte : ce qu’il reste par cliente','Ce qu’il reste par cliente, après la pub'],
+ ['c_ratio','Résultats','Carte : LTV divisée par CAC','LTV divisée par CAC']
+];
+var UI={};UIL.forEach(function(x){UI[x[0]]=x});
+function U(k){return T('u.'+k,UI[k][3])}
+function INF(id){var b=INFOS[id]||{b:id,q:'',f:'',p:''};return{b:T('bul.'+id,b.b),q:T('info.'+id+'.q',b.q),f:T('info.'+id+'.f',b.f),p:T('info.'+id+'.p',b.p)}}
+function majSecs(){
+ var l=BASE.slice(),i=l.map(function(s){return s.id}).indexOf('envoi');
+ S.parts.forEach(function(p){
+  l.splice(i++,0,{id:p.id,t:p.t,s:p.s,part:true});
+  INFOS[p.id]={b:p.t,q:'Une partie que tu as ajoutée toi-même.',f:'Utilise les boutons « Ajouter » de cette partie pour y mettre un frais, une case libre ou une note.',p:'Pour garder au même endroit ce qui compte pour toi.'};
+ });
+ SECS=l.map(function(s){return Object.assign({},s,{t:T('sec.'+s.id+'.t',s.t),s:T('sec.'+s.id+'.s',s.s)})});
+ ORDRE=SECS.filter(function(s){return!s.libre});
+}
+var POL_T={georgia:['Élégante (Georgia)','Georgia,"Times New Roman",serif'],times:['Classique (Times)','"Times New Roman",Times,serif'],palatino:['Livre (Palatino)','"Palatino Linotype","Book Antiqua",Palatino,serif'],arial:['Nette (Arial)','Arial,Helvetica,sans-serif'],verdana:['Large (Verdana)','Verdana,Geneva,sans-serif'],trebuchet:['Douce (Trebuchet)','"Trebuchet MS",Arial,sans-serif'],machine:['Machine à écrire (Courier)','"Courier New",Courier,monospace']};
+var POL_B={systeme:['Celle de ton appareil','system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif'],arial:['Nette (Arial)','Arial,Helvetica,sans-serif'],verdana:['Large (Verdana)','Verdana,Geneva,sans-serif'],trebuchet:['Douce (Trebuchet)','"Trebuchet MS",Arial,sans-serif'],georgia:['Élégante (Georgia)','Georgia,"Times New Roman",serif'],times:['Classique (Times)','"Times New Roman",Times,serif']};
+var TAILLES={petit:[.9,'Petite'],normal:[1,'Normale'],grand:[1.15,'Grande'],tres:[1.3,'Très grande']};
+
+/* ---------- l’état : ce qui est enregistré, et l’exemple (jamais enregistré) ---------- */
+var S={v:{},custom:[],couleurs:{},ouvert:{produit:true},notes:'',joindre:false,fichiers:[],textes:{},police:{t:'georgia',b:'systeme',z:'normal'},parts:[],ajouts:{},perso:false},EX=null,D=S,stockOk=true;
+var HEX=/^#[0-9a-f]{6}$/i,CLES={};CH.forEach(function(c){CLES[c.k]=1});
+function importer(j){
+ if(!j||typeof j!=='object')return;
+ if(j.v&&typeof j.v==='object')Object.keys(j.v).forEach(function(k){if(CLES[k]&&typeof j.v[k]==='string')S.v[k]=j.v[k].slice(0,40)});
+ if(Array.isArray(j.custom))j.custom.slice(0,30).forEach(function(c){if(c&&typeof c.n==='string'&&typeof c.m==='string'&&UNITES.some(function(u){return u[0]===c.u}))S.custom.push({n:c.n.slice(0,60),m:c.m.slice(0,40),u:c.u})});
+ if(j.couleurs&&typeof j.couleurs==='object')Object.keys(PRE['Bordeaux et or']).forEach(function(k){if(typeof j.couleurs[k]==='string'&&HEX.test(j.couleurs[k]))S.couleurs[k]=j.couleurs[k]});
+ if(j.ouvert&&typeof j.ouvert==='object'){S.ouvert={};Object.keys(j.ouvert).forEach(function(k){S.ouvert[k]=j.ouvert[k]===true})}
+ if(typeof j.notes==='string')S.notes=j.notes.slice(0,5000);
+ S.joindre=j.joindre===true;
+ if(Array.isArray(j.fichiers))j.fichiers.slice(0,8).forEach(function(f){
+  if(!f||typeof f.n!=='string')return;
+  var cols=[];(Array.isArray(f.cols)?f.cols:[]).slice(0,12).forEach(function(c){if(c&&TLAB[c.cle]&&[c.nb,c.moy,c.tot,c.pos].every(function(x){return typeof x==='number'&&isFinite(x)}))cols.push({cle:c.cle,col:String(c.col||'').slice(0,60),nb:c.nb,moy:c.moy,tot:c.tot,pos:c.pos})});
+  S.fichiers.push({n:f.n.slice(0,80),taille:+f.taille||0,v:['rapport','rien','illisible','gros'].indexOf(f.v)>=0?f.v:'rien',cols:cols,lignes:+f.lignes||0});
+ });
+ if(j.textes&&typeof j.textes==='object')Object.keys(j.textes).slice(0,700).forEach(function(k){if(/^[A-Za-z0-9_.]{1,40}$/.test(k)&&typeof j.textes[k]==='string')S.textes[k]=j.textes[k].slice(0,600)});
+ if(j.police&&typeof j.police==='object'){
+  if(POL_T[j.police.t])S.police.t=j.police.t;
+  if(POL_B[j.police.b])S.police.b=j.police.b;
+  if(TAILLES[j.police.z])S.police.z=j.police.z;
+ }
+ if(Array.isArray(j.parts))j.parts.slice(0,12).forEach(function(p){if(p&&/^x\d{1,3}$/.test(p.id)&&typeof p.t==='string'&&typeof p.s==='string'&&!S.parts.some(function(q){return q.id===p.id}))S.parts.push({id:p.id,t:p.t.slice(0,80),s:p.s.slice(0,120)})});
+ if(j.ajouts&&typeof j.ajouts==='object')Object.keys(j.ajouts).slice(0,30).forEach(function(id){
+  if(!/^[a-z0-9_]{1,20}$/.test(id)||!Array.isArray(j.ajouts[id]))return;
+  var l=[];j.ajouts[id].slice(0,40).forEach(function(it){
+   if(!it||['frais','case','note'].indexOf(it.t)<0||typeof it.n!=='string'||typeof it.m!=='string')return;
+   l.push({t:it.t,n:it.n.slice(0,80),m:it.m.slice(0,it.t==='note'?600:40),u:UNITES.some(function(u){return u[0]===it.u})?it.u:'commande'});
+  });
+  if(l.length)S.ajouts[id]=l;
+ });
+ S.perso=j.perso===true;
+}
+function charger(){try{importer(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}}
+var tSave;
+function sauver(){if(EX)return;ecrire()}
+function donnees(){return{v:S.v,custom:S.custom,couleurs:S.couleurs,ouvert:S.ouvert,notes:S.notes,joindre:S.joindre,fichiers:S.fichiers,textes:S.textes,police:S.police,parts:S.parts,ajouts:S.ajouts,perso:S.perso}}
+function ecrire(){
+ try{var s=JSON.stringify(donnees());localStorage.setItem(KEY,s);stockOk=(localStorage.getItem(KEY)===s)}
+ catch(e){stockOk=false}
+ if(!EX)$('etat').textContent=stockOk?'✓ Enregistré tout seul sur cet appareil.':'Enregistrement impossible ici : tes chiffres restent seulement tant que la page est ouverte. Utilise « Copier ma sauvegarde » dans les réglages.';
+}
+function enregistrerMaintenant(){
+ if(EX){$('etat').textContent='Tu regardes un exemple : il n’y a rien à enregistrer. Reviens à tes chiffres.';return}
+ commit();ecrire();
+ if(stockOk){var q=new Date();$('etat').textContent='✓ Enregistré à '+q.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.'}
+}
+/* ---------- construction de la page ---------- */
+var DET={},INP={},ERR={},ETAT={},BUL={};
+function douce(){return matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}
+function construire(){
+ var main=$('secs'),num=0;
+ SECS.forEach(function(sec){
+  if(sec.libre)return;
+  var d=el('details','sec');d.id='s-'+sec.id;DET[sec.id]=d;
+  var sm=el('summary');num++;sm.append(el('span','num',String(num)));
+  var tt=el('span','tt');tt.append(el('b','',sec.t),el('small','',sec.s));sm.append(tt);
+  var et=el('span','etat');ETAT[sec.id]=et;sm.append(et);
+  d.append(sm);
+  var corps=el('div','corps');d.append(corps);
+  var cs=CH.filter(function(c){return c.s===sec.id});
+  if(cs.length){var g=el('div','champs');cs.forEach(function(c){g.append(champ(c))});corps.append(g)}
+  if(sec.id==='oublis')corps.append(autresFrais());
+  if(sec.id==='res')corps.append(resultat());
+  if(sec.id==='roas')corps.append(roasBloc());
+  if(sec.id==='fichiers')corps.append(fichiersBloc());
+  if(sec.id==='notes')corps.append(notesBloc());
+  if(sec.id==='mots')corps.append(mots());
+  if(sec.id==='envoi')corps.append(envoi());
+  if(sec.id==='assistant')corps.append(assistantBloc());
+  if(sec.id==='aide')corps.append(aideBloc());
+  corps.append(ajoutsBloc(sec.id,sec.part));
+  var i=ORDRE.indexOf(sec),nav=el('div','nav');
+  if(i>0){var p=el('button','bt2',U('prec'));p.type='button';p.addEventListener('click',function(){aller(sec.id,ORDRE[i-1].id)});nav.append(p)}
+  if(i<ORDRE.length-1){var n=el('button','bt',U('suivant'));n.type='button';n.addEventListener('click',function(){aller(sec.id,ORDRE[i+1].id)});nav.append(n)}
+  corps.append(nav);
+  d.open=!!S.ouvert[sec.id];
+  d.addEventListener('toggle',function(){S.ouvert[sec.id]=d.open;if(!EX)sauver()});
+  main.append(d);
+ });
+}
+/* ---------- les bulles du haut : aller quelque part, ou lire l’explication (le petit i) ---------- */
+function flash(d){d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');setTimeout(function(){d.classList.remove('flash')},1200)}
+function bulles(){
+ var nav=$('bulles'),info=$('info'),ouverte=null;
+ info.hidden=true;
+ function fermer(){ouverte=null;info.hidden=true;Object.keys(BUL).forEach(function(k){BUL[k].querySelector('.b-i').setAttribute('aria-expanded','false')})}
+ function aller2(id){var d=DET[id];d.open=true;requestAnimationFrame(function(){d.scrollIntoView({block:id==='couleurs'?'nearest':'start',behavior:douce()});flash(d)})}
+ function voir(id){
+  var I=INF(id),sec=SECS.filter(function(s){return s.id===id})[0];
+  ouverte=id;info.textContent='';
+  var q=el('p');q.append(el('b','','C’est quoi ? '),document.createTextNode(I.q));
+  var f=el('p');f.append(el('b','','Ce que tu fais. '),document.createTextNode(I.f));
+  var p=el('p');p.append(el('b','','Pourquoi c’est là. '),document.createTextNode(I.p));
+  info.append(el('h2','',sec.t),q,f,p);
+  var cs=CH.filter(function(c){return c.s===id});
+  if(cs.length){
+   var dt=el('details','det');dt.append(el('summary','','Les cases, une par une'));
+   var bd=el('div','accc');
+   cs.forEach(function(c){var x=el('p','aide');x.append(el('b','',T('ch.'+c.k+'.l',c.l)+' : '),document.createTextNode(T('ch.'+c.k+'.a',c.a)));bd.append(x)});
+   dt.append(bd);info.append(dt);
+  }
+  var bar=el('div','barre'),go=el('button','bt','Aller à cette partie'),fe=el('button','bt2','Fermer');go.type=fe.type='button';
+  go.addEventListener('click',function(){aller2(id)});fe.addEventListener('click',fermer);
+  bar.append(go,fe);info.append(bar);info.hidden=false;
+  Object.keys(BUL).forEach(function(k){BUL[k].querySelector('.b-i').setAttribute('aria-expanded',k===id?'true':'false')});
+ }
+ SECS.forEach(function(sec,i){
+  var I=INF(sec.id),b=el('span','bulle');b.style.setProperty('--i',i);BUL[sec.id]=b;
+  var go=el('button','b-go',I.b);go.type='button';go.addEventListener('click',function(){aller2(sec.id)});
+  var bi=el('button','b-i');bi.type='button';bi.setAttribute('aria-label','Explication : '+I.b);bi.setAttribute('aria-expanded','false');bi.append(el('span','','i'));
+  bi.addEventListener('click',function(){if(ouverte===sec.id)fermer();else voir(sec.id)});
+  b.append(go,bi);nav.append(b);
+ });
+}
+function champ(c){
+ var w=el('div','champ'),l=el('label','',T('ch.'+c.k+'.l',c.l));l.htmlFor='f-'+c.k;
+ var a=el('p','aide',T('ch.'+c.k+'.a',c.a));a.id='a-'+c.k;
+ var s=el('div','sai'),i=el('input');
+ i.id='f-'+c.k;i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder='exemple : '+c.ph;
+ i.setAttribute('aria-describedby','a-'+c.k+' e-'+c.k);
+ i.style.paddingRight=(String(c.u).length*0.62+1.8)+'em';
+ var u=el('span','u',c.u);s.append(i,u);
+ var e=el('p','err');e.id='e-'+c.k;e.setAttribute('role','alert');
+ w.append(l,a,s,e);
+ if(c.sg){var b=el('button','puce',c.sg[1]);b.type='button';b.addEventListener('click',function(){i.value=c.sg[0];saisie(c.k,i.value);i.focus()});w.append(b)}
+ i.addEventListener('input',function(){saisie(c.k,i.value)});
+ i.addEventListener('change',function(){commit()});
+ i.addEventListener('blur',function(){commit()});
+ INP[c.k]=i;ERR[c.k]=e;
+ return w;
+}
+function saisie(k,val){D.v[k]=val;verifier(k);recalculer();sauver();planifier()}
+function verifier(k){
+ var c=CH.filter(function(x){return x.k===k})[0],r=M.parseNum(D.v[k],c.max);
+ ERR[k].textContent=r.err||'';
+ INP[k].setAttribute('aria-invalid',r.err?'true':'false');
+}
+function aller(de,vers){
+ var a=DET[de],b=DET[vers];
+ a.open=false;b.open=true;
+ requestAnimationFrame(function(){b.scrollIntoView({block:'start',behavior:douce()})});
+}
+
+/* ---------- autres frais (liste libre) ---------- */
+var LIGNES;
+function autresFrais(){
+ var w=el('div','autres');
+ w.append(el('h3','','Un autre frais ?'));
+ w.append(el('p','aide','Ajoute ici tout ce qu’on n’a pas prévu : une application, une photo, un abonnement.'));
+ LIGNES=el('div','lignes');w.append(LIGNES);
+ var b=el('button','bt2',U('frais'));b.type='button';
+ b.addEventListener('click',function(){D.custom.push({n:'',m:'',u:'commande'});dessinerLignes();recalculer();sauver();commit();var n=LIGNES.querySelectorAll('.nom');if(n.length)n[n.length-1].focus()});
+ w.append(b);
+ return w;
+}
+function dessinerLignes(){
+ LIGNES.textContent='';
+ D.custom.forEach(function(c,idx){
+  var r=el('div','lg');
+  var n=el('input','nom');n.type='text';n.placeholder='Nom du frais';n.maxLength=60;n.value=c.n;n.setAttribute('aria-label','Nom du frais');
+  var m=el('input','mont');m.type='text';m.inputMode='decimal';m.placeholder='Montant';m.value=c.m;m.setAttribute('aria-label','Montant du frais');
+  var u=el('select','unite');u.setAttribute('aria-label','Unité du frais');
+  UNITES.forEach(function(x){var o=el('option','',x[1]);o.value=x[0];if(x[0]===c.u)o.selected=true;u.append(o)});
+  var s=el('button','sup','×');s.type='button';s.setAttribute('aria-label','Supprimer ce frais');
+  n.addEventListener('input',function(){c.n=n.value;sauver();planifier()});
+  m.addEventListener('input',function(){c.m=m.value;m.setAttribute('aria-invalid',M.parseNum(m.value,c.u==='pct'?100:null).err?'true':'false');recalculer();sauver();planifier()});
+  u.addEventListener('change',function(){c.u=u.value;recalculer();sauver();commit()});
+  n.addEventListener('change',commit);m.addEventListener('change',commit);
+  s.addEventListener('click',function(){D.custom.splice(idx,1);dessinerLignes();recalculer();sauver();commit()});
+  r.append(n,m,u,s);LIGNES.append(r);
+ });
+}
+
+/* ---------- le résultat ---------- */
+var CARTES,ALERTES,DETAIL;
+function resultat(){
+ var w=el('div','res');
+ ALERTES=el('div','alertes');ALERTES.setAttribute('aria-live','polite');
+ CARTES=el('div','cartes');
+ var dt=el('details','det'),sm=el('summary','','Voir le détail ligne par ligne');dt.append(sm);
+ DETAIL=el('div');dt.append(DETAIL);
+ w.append(CARTES,ALERTES,dt);
+ return w;
+}
+function lire(){
+ var n={},err=0,vides={};
+ CH.forEach(function(c){var r=M.parseNum(D.v[c.k],c.max);n[c.k]=r.v;if(r.err)err++;if(r.vide)vides[c.k]=1});
+ var cu=[];
+ D.custom.forEach(function(c){var r=M.parseNum(c.m,c.u==='pct'?100:null);if(r.err)err++;else if(!r.vide)cu.push({m:r.v,u:c.u})});
+ if(!EX)Object.keys(S.ajouts).forEach(function(id){(S.ajouts[id]||[]).forEach(function(it){
+  if(it.t!=='frais')return;
+  var r=M.parseNum(it.m,it.u==='pct'?100:null);if(r.err)err++;else if(!r.vide)cu.push({m:r.v,u:it.u});
+ })});
+ return{n:n,cu:cu,err:err,vides:vides};
+}
+var PREV={},ZONE='r';
+function carte(k,val,s,etat){
+ var c=el('div','carte'+(etat?' '+etat:''));
+ c.append(el('span','k',k),el('span','val',val),el('span','s',s));
+ var key=ZONE+'|'+k;if(PREV[key]!==undefined&&PREV[key]!==val)c.classList.add('pop');PREV[key]=val;
+ return c;
+}
+function carteQ(){ZONE='q';var c=carte.apply(null,arguments);ZONE='r';return c}
+function ligne(l,v,tot,mal){
+ var r=el('div','ligne'+(tot?' tot':'')+(mal?' mal':''));
+ r.append(el('span','l',l),el('span','v',v));return r;
+}
+/* ---------- ajouts : frais compté, case libre, note, dans n’importe quelle partie ---------- */
+function ligneAjout(id,it,idx,redessiner){
+ var kind=it.t==='frais'?'lg':(it.t==='case'?'lgc':'lgn');
+ var r=el('div',kind);
+ var n=el('input','nom');n.type='text';n.maxLength=80;n.value=it.n;n.placeholder=it.t==='note'?'Titre de la note':'Nom';n.setAttribute('aria-label','Nom');
+ n.addEventListener('input',function(){it.n=n.value;ecrire();majRapport()});
+ var s=el('button','sup','×');s.type='button';s.setAttribute('aria-label','Supprimer');
+ s.addEventListener('click',function(){S.ajouts[id].splice(idx,1);if(!S.ajouts[id].length)delete S.ajouts[id];ecrire();redessiner();recalculer()});
+ if(it.t==='note'){
+  var ta=el('textarea','mont');ta.maxLength=600;ta.value=it.m;ta.placeholder='Ta note';ta.setAttribute('aria-label','Ta note');
+  ta.addEventListener('input',function(){it.m=ta.value;ecrire();majRapport()});
+  r.append(n,s,ta);return r;
+ }
+ var m=el('input','mont');m.type='text';m.maxLength=40;m.value=it.m;m.setAttribute('aria-label',it.t==='frais'?'Montant':'Valeur');
+ m.placeholder=it.t==='frais'?'Montant':'Valeur';m.inputMode=it.t==='frais'?'decimal':'text';
+ if(it.t==='frais'){
+  var u=el('select','unite');u.setAttribute('aria-label','Unité du frais');
+  UNITES.forEach(function(x){var o=el('option','',x[1]);o.value=x[0];if(x[0]===it.u)o.selected=true;u.append(o)});
+  m.addEventListener('input',function(){it.m=m.value;m.setAttribute('aria-invalid',M.parseNum(m.value,it.u==='pct'?100:null).err?'true':'false');ecrire();recalculer()});
+  u.addEventListener('change',function(){it.u=u.value;ecrire();recalculer()});
+  r.append(n,m,u,s);
+ }else{
+  m.addEventListener('input',function(){it.m=m.value;ecrire();majRapport()});
+  r.append(n,m,s);
+ }
+ return r;
+}
+function ajoutsBloc(id,part){
+ var w=el('div','ajouts'),lg=el('div','lignes'),bar=el('div','barre');
+ function dess(){lg.textContent='';(S.ajouts[id]||[]).forEach(function(it,idx){lg.append(ligneAjout(id,it,idx,dess))})}
+ function ajouter(type){
+  if(!S.ajouts[id])S.ajouts[id]=[];
+  if(S.ajouts[id].length>=40)return;
+  S.ajouts[id].push({t:type,n:'',m:'',u:'commande'});
+  ecrire();dess();recalculer();
+  var rows=lg.children,f=rows[rows.length-1].querySelector('input,textarea');if(f)f.focus();
+ }
+ [['frais','+ Un frais (compté dans le calcul)'],['case','+ Une case libre'],['note','+ Une note']].forEach(function(x){
+  var b=el('button','bt2',x[1]);b.type='button';b.addEventListener('click',function(){ajouter(x[0])});bar.append(b);
+ });
+ bar.hidden=!(S.perso||part);
+ w.append(lg,bar);dess();
+ return w;
+}
+var RCARTES,RNOTE;
+function roasBloc(){
+ var w=el('div','res');
+ RCARTES=el('div','cartes');RNOTE=el('p','petit','');RNOTE.setAttribute('aria-live','polite');
+ var dt=el('details','det'),sm=el('summary','','C’est quoi un ROAS break-even ?');dt.append(sm);
+ var tx=el('div');tx.style.padding='4px 14px 12px';
+ [['Le ROAS, c’est combien de ventes tu fais pour 1 € de pub.'],
+  ['Break-even veut dire « ni gain ni perte ». Le ROAS break-even est donc le ROAS minimum pour ne pas perdre d’argent.'],
+  ['Exemple : si ton ROAS break-even est 1,82 et que tes pubs font un ROAS de 3, tu gagnes. S’il est de 1,2, tu perds.'],
+  ['Comment on le calcule : ce que la cliente paie, divisé par ce qu’il te reste une fois le produit et la livraison payés.']].forEach(function(p){tx.append(el('p','aide',p[0]))});
+ dt.append(tx);
+ var rz=el('button','bt2',U('raz'));rz.type='button';rz.style.marginTop='12px';
+ rz.addEventListener('click',function(){['r_prix','r_port','r_prod','r_liv'].forEach(function(k){D.v[k]=''});rafraichir();sauver();commit()});
+ w.append(RCARTES,RNOTE,dt,rz);
+ return w;
+}
+function recalculerRoas(){
+ if(!RCARTES)return;
+ var d=lire(),r=M.roasSimple(d.n);
+ RCARTES.textContent='';RNOTE.textContent='';
+ if(!r){RCARTES.append(carteQ(U('c_roasbe'),'à compléter','Écris le prix de vente.','vide'));return}
+ RCARTES.append(carteQ(U('c_roasbe'),r.roas==null?'impossible':M.nf(r.roas,2,2),r.roas==null?'Tu perds de l’argent avant la pub.':'Pour 1 € de pub, il faut '+M.nf(r.roas,2,2)+' € de ventes pour ne pas perdre.',r.roas==null?'mal':''));
+ RCARTES.append(carteQ(U('c_pubmax'),M.eur(r.pubMax),'Il te reste '+M.eur(r.marge)+' ('+M.pct(r.pctMarge)+') avant la pub.',r.marge<0?'mal':''));
+ RNOTE.textContent='Ce calcul simple ne compte ni la TVA ni les frais de paiement. L’étape « Ton résultat » compte tout.';
+}
+function mots(){
+ var w=el('div');w.style.marginTop='12px';
+ MOTS.forEach(function(m,i){
+  var d=el('details','det'),s=el('summary','',T('mot.'+i+'.t',m[0]));d.append(s);
+  var p=el('p','aide',T('mot.'+i+'.d',m[1]));p.style.padding='2px 14px 12px';p.style.margin='0';p.style.fontSize='.95rem';d.append(p);
+  w.append(d);
+ });
+ return w;
+}
+/* ---------- mes fichiers : la page lit un CSV, dit s’il est en rapport, propose de remplir les cases ---------- */
+var FLISTE,FMSG;
+function fmsg(x,mal){if(!FMSG)return;FMSG.textContent=x;FMSG.style.color=mal?'var(--alerte)':'var(--resultat)'}
+function resumeFichier(f){
+ if(f.v==='rapport')return'en rapport ('+f.cols.map(function(c){return TLAB[c.cle]+' '+(c.cle==='roas'?M.nf(c.moy,2,2):(c.cle==='commandes'?M.nf(c.tot,0,0):M.eur(c.cle==='depense'||c.cle==='valeur'?c.tot:c.moy)))}).join(', ')+')';
+ if(f.v==='illisible')return'type de fichier non lu';
+ if(f.v==='gros')return'fichier trop gros';
+ return'rien à voir avec le calcul de marges';
+}
+function fichiersBloc(){
+ var w=el('div');
+ w.append(el('p','aide','Dépose ici un fichier de Trésor, ou une liste exportée de Shopify ou de Meta (format CSV). La page le lit sur ton appareil : rien ne part sur Internet.'));
+ var inp=el('input');inp.type='file';inp.id='f-fichier';inp.className='cache';inp.multiple=true;inp.accept='.csv,.tsv,.txt,text/csv,text/plain';
+ var lab=el('label','depot');lab.htmlFor='f-fichier';lab.append(el('b','',U('fichier')),el('span','','ou glisse-le ici'));
+ inp.addEventListener('change',function(){recevoir(inp.files);inp.value=''});
+ ['dragenter','dragover'].forEach(function(ev){lab.addEventListener(ev,function(e){e.preventDefault();lab.classList.add('sur')})});
+ ['dragleave','drop'].forEach(function(ev){lab.addEventListener(ev,function(){lab.classList.remove('sur')})});
+ lab.addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer)recevoir(e.dataTransfer.files)});
+ FMSG=el('p','msg');FMSG.setAttribute('aria-live','polite');FLISTE=el('div','fichiers');
+ w.append(inp,lab,FMSG,FLISTE,el('p','petit','Formats lus : CSV, TSV et TXT. Pour un fichier Excel ou PDF, enregistre-le d’abord en CSV (dans Excel : Fichier, Enregistrer sous, CSV). Le contenu du fichier n’est pas gardé, seulement le résumé.'));
+ afficherFichiers();
+ return w;
+}
+function lireTexte(f,enc,ok,ko){var r=new FileReader();r.onload=function(){ok(String(r.result||''))};r.onerror=ko;r.readAsText(f,enc)}
+function recevoir(list){
+ if(!list||!list.length)return;
+ Array.prototype.slice.call(list,0,8).forEach(function(f){
+  var base={n:String(f.name||'fichier').slice(0,80),taille:f.size||0,cols:[],lignes:0};
+  var ext=(String(f.name||'').split('.').pop()||'').toLowerCase();
+  if(['csv','tsv','txt'].indexOf(ext)<0&&!/^text\//.test(f.type||'')){base.v='illisible';ajouterFichier(base);return}
+  if(f.size>5*1024*1024){base.v='gros';ajouterFichier(base);return}
+  function mal(){base.v='illisible';ajouterFichier(base)}
+  lireTexte(f,'utf-8',function(tx){if(tx.indexOf('\ufffd')>=0)lireTexte(f,'windows-1252',function(t2){traiter(base,t2)},mal);else traiter(base,tx)},mal);
+ });
+}
+function traiter(base,tx){
+ if(tx.indexOf('\u0000')>=0){base.v='illisible';ajouterFichier(base);return}
+ var a=M.analyser(tx);base.v=a.ok?'rapport':'rien';base.cols=a.cols;base.lignes=a.lignes;ajouterFichier(base);
+}
+function ajouterFichier(f){
+ S.fichiers.unshift(f);S.fichiers=S.fichiers.slice(0,8);ecrire();afficherFichiers();majRapport();
+ fmsg(f.v==='rapport'?'✓ Fichier lu : il est en rapport avec le calcul.':(f.v==='rien'?'Fichier lu : rien à voir avec le calcul de marges.':'Ce fichier n’a pas pu être lu ici.'),f.v!=='rapport'&&f.v!=='rien');
+}
+function arrondi(x){return String(Math.round(x*100)/100).replace('.',',')}
+function proposer(f,r){
+ var C={},L=[];f.cols.forEach(function(c){C[c.cle]=c});
+ if(C.prix)L.push({t:'Prix de vente : '+M.eur(C.prix.moy)+' en moyenne ('+C.prix.nb+' valeurs)',b:'Mettre dans « Prix de vente »',k:'prix',v:arrondi(C.prix.moy)});
+ if(C.cout)L.push({t:'Coût du produit : '+M.eur(C.cout.moy)+' en moyenne',b:'Mettre dans « Prix d’achat »',k:'achat',v:arrondi(C.cout.moy)});
+ if(C.livClient)L.push({t:'Livraison payée par les clientes : '+M.eur(C.livClient.moy)+' en moyenne',b:'Mettre dans « Livraison payée par la cliente »',k:'portClient',v:arrondi(C.livClient.moy)});
+ if(C.total)L.push({t:'Panier moyen : '+M.eur(C.total.moy)+' ('+C.total.nb+' commandes)'});
+ if(C.remb&&C.remb.nb>0){
+  var part=C.remb.pos/C.remb.nb*100;
+  L.push({t:'Commandes remboursées : '+M.nf(part,0,1)+'\u202f%',b:'Mettre dans « Commandes remboursées »',k:'retPct',v:arrondi(part)});
+  if(C.remb.pos>0)L.push({t:'Perte moyenne par remboursement : '+M.eur(C.remb.tot/C.remb.pos),b:'Mettre dans « Perte par remboursement »',k:'retPerte',v:arrondi(C.remb.tot/C.remb.pos)});
+ }
+ var sp=C.depense,va=C.valeur,cm=C.commandes,ro=C.roas;
+ if(sp&&cm&&cm.tot>0)L.push({t:'Pub par vente : '+M.eur(sp.tot/cm.tot)+' ('+M.eur(sp.tot)+' pour '+M.nf(cm.tot,0,0)+' ventes)',b:'Mettre dans « Pub par vente »',k:'pub',v:arrondi(sp.tot/cm.tot)});
+ else if(sp)L.push({t:'Dépense en pub : '+M.eur(sp.tot)});
+ var rr=null;
+ if(sp&&va&&sp.tot>0)rr=va.tot/sp.tot;else if(ro)rr=ro.moy;
+ if(rr!=null){
+  var x='ROAS du fichier : '+M.nf(rr,2,2);
+  if(r&&r.roas!=null)x+=rr>=r.roas?'. C’est au-dessus de ton ROAS d’équilibre ('+M.nf(r.roas,2,2)+') : ces pubs font gagner de l’argent.':'. C’est en dessous de ton ROAS d’équilibre ('+M.nf(r.roas,2,2)+') : ces pubs font perdre de l’argent.';
+  else x+='. Écris ton prix de vente et tes frais pour le comparer à ton ROAS d’équilibre.';
+  L.push({t:x});
+ }
+ return L;
+}
+function afficherFichiers(){
+ if(!FLISTE)return;
+ FLISTE.textContent='';
+ var d=lire(),r=M.calc(d.n,d.cu);
+ S.fichiers.forEach(function(f,idx){
+  var c=el('div','fich'),h=el('div','fh');
+  h.append(el('b','',f.n),el('span','badge '+(f.v==='rapport'?'ok':'non'),f.v==='rapport'?'En rapport':(f.v==='rien'?'Rien à voir':'Non lu')));
+  c.append(h);
+  if(f.v==='rapport'){
+   c.append(el('p','petit',f.lignes+' lignes lues. Voici ce que j’ai trouvé :'));
+   proposer(f,r).forEach(function(p){
+    var l=el('div','fl');l.append(el('span','',p.t));
+    if(p.k){var b=el('button','puce',p.b);b.type='button';b.addEventListener('click',function(){
+     if(EX){fmsg('Tu regardes un exemple : reviens d’abord à tes chiffres (bouton en haut).',true);return}
+     INP[p.k].value=p.v;saisie(p.k,p.v);commit();fmsg('✓ Mis dans la case « '+CH.filter(function(x){return x.k===p.k})[0].l+' ».',false)});l.append(b)}
+    c.append(l);
+   });
+  }else if(f.v==='rien')c.append(el('p','petit','Je n’ai trouvé ni prix, ni coût, ni livraison, ni pub dans ce fichier : rien à voir avec le calcul de marges.'));
+  else if(f.v==='gros')c.append(el('p','petit','Ce fichier dépasse 5 Mo. Garde seulement les colonnes utiles et réessaie.'));
+  else c.append(el('p','petit','Je ne peux pas lire ce type de fichier ici. Dans Excel ou Google Sheets : Fichier, Enregistrer sous, puis CSV.'));
+  var rt=el('button','mini','Retirer ce fichier');rt.type='button';rt.addEventListener('click',function(){S.fichiers.splice(idx,1);ecrire();afficherFichiers();majRapport()});
+  c.append(rt);FLISTE.append(c);
+ });
+}
+function notesBloc(){
+ var w=el('div','notes');
+ w.append(el('p','aide','Écris ici tout ce dont tu as besoin : questions, rappels, choses à vérifier. Ces notes sont à toi : elles restent sur cet appareil.'));
+ var ta=el('textarea');ta.id='f-notes';ta.maxLength=5000;ta.value=S.notes;ta.setAttribute('aria-label','Mes notes');
+ ta.addEventListener('input',function(){S.notes=ta.value;ecrire();majRapport()});
+ var lc=el('label','coche'),cb=el('input');cb.type='checkbox';cb.checked=S.joindre;
+ cb.addEventListener('change',function(){S.joindre=cb.checked;ecrire();majRapport()});
+ lc.append(cb,el('span','','Joindre mes notes au rapport pour Trésor (sinon elles restent pour toi seule)'));
+ w.append(ta,lc);
+ return w;
+}
+/* ---------- envoyer à Trésor : un rapport rangé, copié ou envoyé ---------- */
+var DB=null,RAP,NOTE,MSG,BENV,BCOP,RECUS,RECUSL,SNAP=null,MOT='';
+function valeurTxt(k,u){var r=M.parseNum(D.v[k]);if(r.vide)return null;return String(D.v[k]).trim()+(u&&u.charAt(0)!=='c'?'\u202f'+u:(u?' '+u:''))+(r.err?' (à vérifier)':'')}
+function rapportTexte(avecDate){
+ var d=lire(),r=M.calc(d.n,d.cu),L=[],q=new Date();
+ L.push('RAPPORT DU CALCULATEUR DE MARGES'+(EX?' (EXEMPLE, chiffres inventés)':''));
+ if(avecDate)L.push('Date : '+q.toLocaleDateString('fr-FR')+' à '+q.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
+ L.push('');L.push('CE QUI A ÉTÉ ÉCRIT');
+ SECS.forEach(function(sec){
+  if(sec.libre)return;
+  var ls=CH.filter(function(c){return c.s===sec.id}).map(function(c){var v=valeurTxt(c.k,c.u);return v==null?null:'- '+T('ch.'+c.k+'.l',c.l)+' : '+v}).filter(Boolean);
+  if(sec.id==='oublis')D.custom.forEach(function(c){var u=UNITES.filter(function(x){return x[0]===c.u})[0][1];if(c.m.trim()!=='')ls.push('- '+(c.n.trim()||'Autre frais')+' : '+c.m.trim()+' '+u)});
+  if(!EX)(S.ajouts[sec.id]||[]).forEach(function(it){
+   if(it.t==='frais'){if(it.m.trim()!=='')ls.push('- '+(it.n.trim()||'Autre frais')+' : '+it.m.trim()+' '+UNITES.filter(function(x){return x[0]===it.u})[0][1])}
+   else if(it.t==='case'){if(it.m.trim()!==''||it.n.trim()!=='')ls.push('- '+(it.n.trim()||'Case libre')+' : '+it.m.trim())}
+   else if(it.m.trim()!==''||it.n.trim()!=='')ls.push('- Note '+(it.n.trim()?'« '+it.n.trim()+' » ':'')+': '+it.m.trim());
+  });
+  if(ls.length){L.push(sec.t.toUpperCase());ls.forEach(function(x){L.push(x)})}
+ });
+ L.push('');L.push('RÉSULTAT');
+ if(!r){L.push('Le prix de vente n’est pas écrit : pas de résultat.')}
+ else{
+  L.push('- La cliente paie : '+M.eur(r.enc));
+  L.push('- Il reste par vente, avant la pub : '+M.eur(r.nette)+' ('+M.pct(r.nette/r.ht)+')');
+  if(r.pubOn)L.push('- Il reste par vente, après la pub : '+M.eur(r.apres)+' ('+M.pct(r.apres/r.ht)+')');
+  L.push('- Pub maximum par vente : '+M.eur(r.pubMax));
+  L.push('- ROAS d’équilibre : '+(r.roas==null?'impossible':M.nf(r.roas,2,2)));
+  L.push('- Commandes par mois pour ne pas perdre : '+(r.seuil==null?'impossible':r.seuil));
+  if(r.benefOn)L.push('- ROAS à viser pour garder '+M.nf(d.n.benef,0,1)+'\u202f% : '+(r.roasCible==null?'impossible':M.nf(r.roasCible,2,2))+' (pub à ne pas dépasser : '+M.eur(r.pubCible)+')');
+  if(r.ltv!=null){
+   L.push('- Valeur d’une cliente (LTV), sur '+M.nf(r.rach,0,2)+' commandes : '+M.eur(r.ltv));
+   if(r.cac!=null)L.push('- Coût pour gagner une cliente (CAC)'+(r.cacAuto?', pris sur la pub par vente':'')+' : '+M.eur(r.cac)+'. Reste par cliente : '+M.eur(r.ltv-r.cac)+'. LTV divisée par CAC : '+M.nf(r.ltv/r.cac,2,2));
+  }
+  L.push('');
+  L.push('EN RÉSUMÉ : il reste '+M.eur(r.nette)+' par vente avant la pub. Au-dessus de '+M.eur(r.pubMax)+' de pub par vente, on perd de l’argent.');
+ }
+ var s=M.roasSimple(d.n);
+ if(s){L.push('');L.push('PETIT CALCULATEUR DE ROAS BREAK-EVEN : ROAS '+(s.roas==null?'impossible':M.nf(s.roas,2,2))+', pub maximum '+M.eur(s.pubMax)+' par vente.')}
+ if(S.fichiers.length){L.push('');L.push('MES FICHIERS');S.fichiers.forEach(function(f){L.push('- '+f.n+' : '+resumeFichier(f))})}
+ if(S.joindre&&S.notes.trim()!==''){L.push('');L.push('MES NOTES');L.push(S.notes.trim())}
+ return L.join('\n');
+}
+function majRapport(){if(RAP)RAP.textContent=rapportTexte(false)}
+function dire(t,mal){MSG.textContent=t;MSG.style.color=mal?'var(--alerte)':'var(--resultat)'}
+function envoi(){
+ var w=el('div');
+ w.append(el('p','aide','Voici ce que Trésor va recevoir : tout ce que tu as écrit, le résultat et un résumé.'));
+ var bl=el('div','rapport');
+ var lb=el('label','','Un mot pour Trésor (facultatif)');lb.htmlFor='f-note';
+ NOTE=el('textarea');NOTE.id='f-note';NOTE.maxLength=500;NOTE.value=MOT;
+ NOTE.addEventListener('input',function(){MOT=NOTE.value});
+ RAP=el('pre');RAP.tabIndex=0;RAP.setAttribute('aria-label','Rapport');
+ bl.append(lb,NOTE,RAP);w.append(bl);
+ var bar=el('div','barre');bar.style.marginTop='14px';
+ BENV=el('button','bt',U('envoyer'));BENV.type='button';BENV.hidden=!DB;
+ BCOP=el('button','bt2',U('copier'));BCOP.type='button';
+ bar.append(BENV,BCOP);w.append(bar);
+ MSG=el('p','msg');MSG.setAttribute('aria-live','polite');w.append(MSG);
+ BCOP.addEventListener('click',copier);
+ BENV.addEventListener('click',envoyer);
+ RECUS=el('div','recus');RECUS.hidden=true;RECUSL=el('div');
+ RECUS.append(el('h3','','Rapports reçus'),RECUSL);w.append(RECUS);
+ if(SNAP)afficherRecus(SNAP);
+ return w;
+}
+function texteFinal(){var t=rapportTexte(true),n=NOTE.value.trim();return n?t+'\n\nMOT : '+n:t}
+function copier(){
+ var t=texteFinal();
+ function selection(){try{var r=document.createRange();r.selectNodeContents(RAP);var s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}dire('Le rapport est sélectionné : copie-le avec Ctrl+C (ou Cmd+C), puis envoie-le à Trésor.',false)}
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){dire('✓ Rapport copié. Colle-le dans un message pour Trésor.',false)},selection)}
+  else selection();
+ }catch(e){selection()}
+}
+function envoyer(){
+ if(EX){dire('Tu regardes un exemple : reviens d’abord à tes chiffres (bouton en haut).',true);return}
+ if(!DB){dire('L’envoi n’est pas disponible ici. Utilise « Copier le rapport ».',true);return}
+ var d=lire(),r=M.calc(d.n,d.cu);
+ BENV.disabled=true;dire('Envoi en cours…',false);
+ DB.collection('rapports').add({envoye:new Date().toISOString(),note:NOTE.value.trim(),texte:texteFinal(),
+  nette:r?Math.round(r.nette*100)/100:null,pubMax:r?Math.round(r.pubMax*100)/100:null,roas:r&&r.roas!=null?Math.round(r.roas*100)/100:null})
+ .then(function(){BENV.disabled=false;dire('✓ Envoyé à Trésor.',false)},
+  function(){BENV.disabled=false;dire('L’envoi n’a pas marché depuis ce lien. Clique sur « Copier le rapport » et envoie-le à Trésor.',true)});
+}
+function afficherRecus(snap){
+ SNAP=snap;RECUSL.textContent='';
+ if(!snap||snap.empty){RECUS.hidden=true;return}
+ RECUS.hidden=false;
+ RECUS.querySelector('h3').textContent='Rapports reçus : '+snap.size;
+ snap.docs.forEach(function(s){
+  var x=s.data()||{},dt=new Date(x.envoye),d=el('details','det');
+  var t=isNaN(dt.getTime())?'Rapport':dt.toLocaleDateString('fr-FR')+' à '+dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  var sm=el('summary','',t+(typeof x.nette==='number'?'   ·   reste '+M.eur(x.nette)+' par vente':''));d.append(sm);
+  d.append(el('pre','',String(x.texte||'')));
+  RECUSL.append(d);
+ });
+}
+function brancherNuage(){
+ if(!(window.claude&&typeof window.claude.use==='function'))return;
+ window.claude.use('db').then(function(db){
+  if(!db)return;DB=db;BENV.hidden=false;
+  try{db.collection('rapports').orderBy('envoye','desc').limit(30).onSnapshot(afficherRecus,function(){})}catch(e){}
+ }).catch(function(){});
+ window.claude.use('desktop').then(function(ds){
+  if(!ds||!ds.install)return;
+  var b=$('b-install');
+  function offre(etat){
+   if(etat==='opened'||etat==='cancelled')return;
+   var ouvrir=etat==='installed'&&ds.install.open;
+   if(ouvrir||etat==='available'){
+    b.hidden=false;b.textContent=ouvrir?'Ouvrir l’application':'Installer comme application';
+    b.onclick=function(){ds.install[ouvrir?'open':'request']().then(offre,function(){})};
+   }else b.hidden=true;
+  }
+  ds.install.state().then(offre,function(){});
+  if(ds.app&&ds.app.dock){
+   try{var c=document.createElement('canvas');c.width=c.height=256;var g=c.getContext('2d');
+    g.fillStyle='#4a0d1b';g.fillRect(0,0,256,256);g.strokeStyle='#e8c872';g.lineWidth=6;g.strokeRect(22,22,212,212);
+    g.fillStyle='#e8c872';g.font='700 150px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('M',128,138);
+    ds.app.dock.setIcon(c.toDataURL('image/png')).catch(function(){})}catch(e){}
+  }
+ }).catch(function(){});
+}
+function recalculer(){
+ recalculerRoas();majRapport();afficherFichiers();
+ if(!CARTES)return;
+ var d=lire(),r=M.calc(d.n,d.cu);
+ CARTES.textContent='';ALERTES.textContent='';DETAIL.textContent='';
+ var al=[];
+ if(d.err)al.push('Une case n’est pas un nombre : corrige-la (elle est entourée en rouge).');
+ var HE=$('hero');
+ if(!r){
+  HE.hidden=true;HE.textContent='';
+  CARTES.append(carte('Il te reste par vente','à compléter','Écris le prix de vente (étape 2).','vide'));
+  CARTES.append(carte(U('c_pubmax'),'à compléter','','vide'));
+  CARTES.append(carte(U('c_roas'),'à compléter','','vide'));
+  al.forEach(function(t){ALERTES.append(el('p','',t))});
+  majEtats();return;
+ }
+ ZONE='h';var hc=carte(U('c_avant'),M.eur(r.nette),M.pct(r.nette/r.ht)+' de ce que tu encaisses sans TVA',r.nette<0?'mal':'');ZONE='r';
+ HE.textContent='';HE.append(hc);
+ var hb=el('button','mini','Voir tout le résultat');hb.type='button';
+ hb.addEventListener('click',function(){var d=DET.res;d.open=true;requestAnimationFrame(function(){d.scrollIntoView({block:'start',behavior:douce()});flash(d)})});
+ HE.append(hb);HE.hidden=false;
+ CARTES.append(carte(U('c_avant'),M.eur(r.nette),M.pct(r.nette/r.ht)+' de ce que tu encaisses sans TVA',r.nette<0?'mal':''));
+ if(r.pubOn)CARTES.append(carte(U('c_apres'),M.eur(r.apres),M.pct(r.apres/r.ht)+' de ce que tu encaisses sans TVA',r.apres<0?'mal':''));
+ CARTES.append(carte(U('c_pubmax'),M.eur(r.pubMax),'Au-dessus, tu perds de l’argent.',''));
+ CARTES.append(carte(U('c_roas'),r.roas==null?'impossible':M.nf(r.roas,2,2),r.roas==null?'Tu perds de l’argent avant la pub.':'Pour 1 € de pub, il faut '+M.nf(r.roas,2,2)+' € de ventes pour ne pas perdre.',r.roas==null?'mal':''));
+ if(r.benefOn){
+  var bn=M.nf(d.n.benef,0,1)+'\u202f%';
+  CARTES.append(carte(U('c_cible')+' '+bn,r.roasCible==null?'impossible':M.nf(r.roasCible,2,2),r.roasCible==null?'Même sans pub, tu ne gardes pas autant.':'Pour 1 € de pub, il faut '+M.nf(r.roasCible,2,2)+' € de ventes.',r.roasCible==null?'mal':''));
+  CARTES.append(carte(U('c_pubcible')+' '+bn,M.eur(r.pubCible),'Par vente.',''));
+ }
+ if(r.ltv!=null){
+  CARTES.append(carte(U('c_ltv'),M.eur(r.ltv),'Ce qu’il te reste avant la pub sur une commande, multiplié par '+M.nf(r.rach,0,2)+' commandes.',r.ltv<0?'mal':''));
+  if(r.cac!=null){
+   var rs=r.ltv-r.cac;
+   CARTES.append(carte(U('c_cac'),M.eur(r.cac),r.cacAuto?'Tu n’as pas écrit le coût pour gagner une cliente : la page prend ta pub par vente.':'Ce que tu paies pour gagner 1 cliente.',''));
+   CARTES.append(carte(U('c_ltvreste'),M.eur(rs),'Par cliente, sur toute sa vie.',rs<0?'mal':''));
+   CARTES.append(carte(U('c_ratio'),M.nf(r.ltv/r.cac,2,2),r.ltv>=r.cac?'Au-dessus de 1 : une cliente rapporte plus qu’elle ne coûte.':'Sous 1 : une cliente coûte plus qu’elle ne rapporte.',r.ltv<r.cac?'mal':''));
+  }
+ }
+ var sx=r.seuil==null?'impossible':String(r.seuil);
+ CARTES.append(carte(U('c_seuil'),sx,r.seuil==null?'Tu perds de l’argent sur chaque vente.':(r.fixesMois<=0?'Tu n’as aucun frais du mois.':'Pour payer les frais du mois (avant la pub).'),r.seuil==null?'mal':''));
+ if(r.contrib<0)al.push('Tu perds de l’argent sur chaque vente, même sans pub.');
+ else if(r.nette<0)al.push('Avec les frais du mois partagés, tu perds de l’argent sur chaque vente.');
+ if(r.fixesNon)al.push('Écris le nombre de commandes par mois (étape 3) pour compter les frais du mois.');
+ var vi=[['achat','prix d’achat'],['payPct','frais de paiement en pourcentage'],['payFixe','frais de paiement fixes'],['cotis','cotisations']].filter(function(x){return d.vides[x[0]]}).map(function(x){return x[1]});
+ if(vi.length)al.push('Cases vides comptées à 0 : '+vi.join(', ')+'.');
+ al.forEach(function(t){ALERTES.append(el('p','',t))});
+ var D2=DETAIL;
+ D2.append(ligne('La cliente paie (livraison comprise)',M.eur(r.enc)));
+ if(r.tva>0.004)D2.append(ligne('Moins la TVA',M.eur(-r.tva)));
+ D2.append(ligne('Ce que tu encaisses sans TVA',M.eur(r.ht),true));
+ D2.append(ligne('Moins le produit (achat et transport)',M.eur(-r.achat)));
+ D2.append(ligne('Marge brute',M.eur(r.brute)+' ('+M.pct(r.brute/r.ht)+')',true,r.brute<0));
+ D2.append(ligne('Moins la livraison',M.eur(-r.liv)));
+ D2.append(ligne('Moins l’emballage',M.eur(-r.emb)));
+ D2.append(ligne('Moins les frais de paiement',M.eur(-r.pay)));
+ if(r.ret>0)D2.append(ligne('Moins les remboursements',M.eur(-r.ret)));
+ if(r.lit>0)D2.append(ligne('Moins les paiements contestés',M.eur(-r.lit)));
+ if(r.cas>0)D2.append(ligne('Moins les produits perdus ou cassés',M.eur(-r.cas)));
+ if(r.chg>0)D2.append(ligne('Moins les frais de change',M.eur(-r.chg)));
+ D2.append(ligne('Moins les cotisations',M.eur(-r.cot)));
+ if(r.autres!==0)D2.append(ligne('Moins les autres frais',M.eur(-r.autres)));
+ D2.append(ligne('Ce qui reste avant la pub',M.eur(r.contrib),true,r.contrib<0));
+ D2.append(ligne('Moins les frais du mois, partagés',M.eur(-r.fixesCmd)));
+ D2.append(ligne('Il te reste avant la pub',M.eur(r.nette),true,r.nette<0));
+ if(r.pubOn){D2.append(ligne('Moins la pub',M.eur(-r.pub)));D2.append(ligne('Il te reste après la pub',M.eur(r.apres),true,r.apres<0))}
+ majEtats();
+}
+function majEtats(){
+ SECS.forEach(function(sec){
+  if(!ETAT[sec.id])return;
+  var cs=CH.filter(function(c){return c.s===sec.id});
+  if(!cs.length){ETAT[sec.id].hidden=true;return}
+  var ok=cs.filter(function(c){var r=M.parseNum(D.v[c.k],c.max);return!r.vide&&!r.err}).length;
+  ETAT[sec.id].hidden=false;ETAT[sec.id].textContent=ok+'/'+cs.length;
+  var fini=ok===cs.length;ETAT[sec.id].classList.toggle('ok',fini);
+  var nx=DET[sec.id]&&DET[sec.id].querySelector('.nav .bt');if(nx)nx.classList.toggle('pret',fini);
+ });
+ var cible=null;
+ ['produit','vente'].some(function(id){
+  var cs=CH.filter(function(c){return c.s===id});
+  if(cs.some(function(c){var r=M.parseNum(D.v[c.k],c.max);return!r.vide&&!r.err}))return false;
+  cible=id;return true;
+ });
+ Object.keys(BUL).forEach(function(k){BUL[k].classList.toggle('attire',k===cible)});
+ document.body.classList.toggle('neuf',!EX&&!Object.keys(D.v).some(function(k){return String(D.v[k]).trim()!==''}));
+}
+/* ---------- couleurs ---------- */
+var CIN={};
+var PTIT,PAIDE,TXT,PARTS,CPERSO,SELT,SELB,SELZ,AL2,SAMPLE,LIM;
+function acc(titre,contenu,ouvert){var d=el('details','det'),s=el('summary','',titre);d.append(s);var c=el('div','accc');c.append(contenu);d.append(c);d.open=!!ouvert;return d}
+function bouton2(txt,fn,cls){var b=el('button',cls||'bt2',txt);b.type='button';b.addEventListener('click',fn);return b}
+function panneau(){
+ var d=el('details','sec pan');d.id='s-couleurs';DET.couleurs=d;
+ d.append(el('summary'));
+ var corps=el('div','corps reg');d.append(corps);
+ PTIT=el('h2','','');PAIDE=el('p','aide','');
+ corps.append(PTIT,PAIDE,reglages());
+ corps.append(bouton2('Fermer',function(){d.open=false;$('b-coul').focus()}));
+ corps.lastChild.style.marginTop='16px';
+ d.addEventListener('toggle',function(){$('b-coul').setAttribute('aria-expanded',String(d.open))});
+ $('haut').append(d);
+}
+function reglages(){
+ var w=el('div');
+ /* 1. couleurs */
+ var c1=el('div'),g=el('div','couleurs');
+ NOMS.forEach(function(n){
+  var l=el('label'),i=el('input');i.type='color';i.setAttribute('aria-label',n[1]);CIN[n[0]]=i;
+  i.addEventListener('input',function(){S.couleurs[n[0]]=i.value;poser();sauver();planifier()});
+  i.addEventListener('change',commit);
+  l.append(i,document.createTextNode(n[1]));g.append(l);
+ });
+ var t=el('div','themes');
+ t.append(el('p','petit','Des couleurs toutes faites : clique sur une.'));
+ var ch=el('div','chips');
+ Object.keys(PRE).forEach(function(nom){
+  var P=PRE[nom],b=el('button','chip');b.type='button';
+  ['fond','carte','or','texte'].forEach(function(k){var s=el('i');s.style.background=P[k];b.append(s)});
+  b.append(document.createTextNode('('+nom+')'));
+  b.addEventListener('click',function(){S.couleurs=Object.assign({},PRE[nom]);poser();sauver();commit()});
+  ch.append(b);
+ });
+ t.append(ch);
+ c1.append(t,el('p','petit','Ou choisis toi-même chaque couleur (touche un carré) :'),g);
+ w.append(acc('Couleurs',c1,true));
+ /* 2. polices et taille */
+ var c2=el('div','polices');
+ function sel(lab,opts,cle){
+  var bl=el('div'),lb=el('label','',lab),s=el('select');lb.htmlFor='sel-'+cle;s.id='sel-'+cle;
+  Object.keys(opts).forEach(function(k){var o=el('option','',Array.isArray(opts[k])?opts[k][opts===TAILLES?1:0]:opts[k]);o.value=k;s.append(o)});
+  s.addEventListener('change',function(){S.police[cle]=s.value;poser();ecrire()});
+  bl.append(lb,s);c2.append(bl);return s;
+ }
+ SELT=sel('Police des titres',POL_T,'t');SELB=sel('Police du texte',POL_B,'b');SELZ=sel('Taille du texte',TAILLES,'z');
+ c2.append(el('p','petit','Ces polices sont celles qui existent déjà sur ton appareil : si l’une manque, ton appareil en met une autre qui lui ressemble.'));
+ w.append(acc('Polices et taille',c2));
+ /* 3. textes */
+ var c3=el('div');
+ c3.append(el('p','aide','Chaque titre, chaque nom de case, chaque explication et chaque bouton a sa petite case ci-dessous. Écris ta version : la page change tout de suite. « Remettre l’original » revient en arrière. Les phrases qui contiennent un chiffre calculé par la page (par exemple « Pour 1 € de pub, il faut 2,56 € de ventes ») ne se changent pas.'));
+ TXT=el('div');c3.append(TXT);
+ var rz=el('button','bt2','Remettre tous les textes d’origine'),oui=el('button','bt','Oui, tout remettre'),non=el('button','bt2','Non');
+ rz.type=oui.type=non.type='button';oui.hidden=non.hidden=true;
+ rz.addEventListener('click',function(){rz.hidden=true;oui.hidden=non.hidden=false});
+ non.addEventListener('click',function(){rz.hidden=false;oui.hidden=non.hidden=true});
+ oui.addEventListener('click',function(){S.textes={};ecrire();reconstruire(false);non.click()});
+ c3.append(rz,oui,non);
+ w.append(acc('Les textes : tout changer',c3));
+ /* 4. ajouts */
+ var c4=el('div');
+ c4.append(el('p','aide','Ajoute tes propres choses. Dans chaque partie, 3 boutons apparaissent : un frais (il est compté dans le calcul), une case libre (elle n’est pas comptée, elle sert à noter un chiffre) et une note.'));
+ var lc=el('label','coche');CPERSO=el('input');CPERSO.type='checkbox';CPERSO.checked=S.perso;
+ CPERSO.addEventListener('change',function(){S.perso=CPERSO.checked;ecrire();reconstruire(true)});
+ lc.append(CPERSO,el('span','','Montrer les boutons « Ajouter » dans chaque partie'));
+ c4.append(lc);
+ var nv=el('div','nouv'),ni=el('input'),ns=el('input');
+ ni.type=ns.type='text';ni.maxLength=80;ns.maxLength=120;ni.placeholder='Nom de la nouvelle partie';ns.placeholder='Une phrase sous le nom (facultatif)';
+ ni.setAttribute('aria-label','Nom de la nouvelle partie');ns.setAttribute('aria-label','Phrase sous le nom');
+ nv.append(ni,ns,bouton2('Créer cette partie',function(){if(ni.value.trim()===''){ni.focus();return}ajouterPartie(ni.value.trim(),ns.value.trim());ni.value=ns.value=''},'bt'));
+ c4.append(el('h3','petit','Ajouter une nouvelle partie (elle aura sa bulle) :'),nv);
+ PARTS=el('div','parts');c4.append(PARTS);
+ w.append(acc('Ajouter des choses',c4));
+ /* 5. enregistrer */
+ var c5=el('div');
+ c5.append(el('p','aide','Tout s’enregistre tout seul sur cet appareil. Ces boutons te donnent la preuve, ou une copie de secours que tu peux coller sur un autre appareil.'));
+ var bar=el('div','barre');
+ bar.append(bouton2('Enregistrer maintenant',enregistrerMaintenant,'bt'),bouton2('Copier ma sauvegarde',copierSauvegarde));
+ c5.append(bar);
+ var msg=el('p','msg');msg.id='msg-sauv';msg.setAttribute('aria-live','polite');c5.append(msg);
+ var co=el('textarea','coller');co.id='f-coller';co.placeholder='Colle ici une sauvegarde copiée plus tôt';co.setAttribute('aria-label','Coller une sauvegarde');
+ var ch2=bouton2('Charger cette sauvegarde',function(){chargerSauvegarde(co.value)});
+ c5.append(co,ch2);
+ w.append(acc('Enregistrer et sauvegarder',c5));
+ /* effacer */
+ var dg=el('div','danger');
+ var eff=el('button','bt2','Tout effacer'),oui2=el('button','bt','Oui, tout effacer'),non2=el('button','bt2','Non');
+ eff.type=oui2.type=non2.type='button';oui2.hidden=non2.hidden=true;
+ var q=el('p','petit','Cela efface tous tes montants (les tiens, tes frais ajoutés et tes cases libres). Tes textes, tes couleurs et tes notes restent. Tu pourras cliquer sur Annuler juste après.');q.hidden=true;
+ eff.addEventListener('click',function(){eff.hidden=true;oui2.hidden=non2.hidden=q.hidden=false;oui2.focus()});
+ non2.addEventListener('click',function(){eff.hidden=false;oui2.hidden=non2.hidden=q.hidden=true});
+ oui2.addEventListener('click',function(){
+  D.v={};D.custom=[];if(EX){EX.v={};EX.custom=[]}
+  Object.keys(S.ajouts).forEach(function(id){S.ajouts[id].forEach(function(it){if(it.t!=='note')it.m=''})});
+  reconstruire(true);sauver();commit();non2.click();
+ });
+ dg.append(eff,oui2,non2,q);w.append(dg);
+ return w;
+}
+function msgSauv(x,mal){var m=$('msg-sauv');if(!m)return;m.textContent=x;m.style.color=mal?'var(--alerte)':'var(--resultat)'}
+function copierSauvegarde(){
+ var tx=JSON.stringify(donnees());
+ function repli(){var c=$('f-coller');c.value=tx;c.select();msgSauv('La sauvegarde est écrite dans la case ci-dessous et sélectionnée : copie-la avec Ctrl+C (ou Cmd+C).',false)}
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(function(){msgSauv('✓ Sauvegarde copiée. Colle-la où tu veux la garder (un message, une note).',false)},repli);
+  else repli();
+ }catch(e){repli()}
+}
+var CONF=false;
+function chargerSauvegarde(tx){
+ var j=null;try{j=JSON.parse(tx)}catch(e){}
+ if(!j||typeof j!=='object'||Array.isArray(j)){msgSauv('Ce texte n’est pas une sauvegarde valable. Copie-la de nouveau en entier.',true);return}
+ if(!CONF){CONF=true;setTimeout(function(){CONF=false},20000);msgSauv('Cela remplace tout ce qui est enregistré ici. Clique encore une fois sur « Charger cette sauvegarde » pour confirmer.',true);return}
+ CONF=false;
+ if(EX)exemple(false);
+ S.v={};S.custom=[];S.couleurs={};S.ouvert={produit:true};S.notes='';S.joindre=false;S.fichiers=[];S.textes={};S.police={t:'georgia',b:'systeme',z:'normal'};S.parts=[];S.ajouts={};S.perso=false;
+ importer(j);
+ reconstruire(false);poser();remettreHist();ecrire();
+ msgSauv('✓ Sauvegarde chargée.',false);
+}
+function ajouterPartie(nom,sous){
+ var n=1;S.parts.forEach(function(p){n=Math.max(n,parseInt(p.id.slice(1),10)+1)});
+ if(S.parts.length>=12){msgSauv('Tu as déjà 12 parties ajoutées : c’est le maximum.',true);return}
+ var id='x'+n;S.parts.push({id:id,t:nom.slice(0,80),s:sous.slice(0,120)});S.ouvert[id]=true;
+ ecrire();reconstruire(false);
+ var d=DET[id];if(d)requestAnimationFrame(function(){d.scrollIntoView({block:'start',behavior:douce()});flash(d)});
+}
+function supprimerPartie(id){
+ S.parts=S.parts.filter(function(p){return p.id!==id});delete S.ajouts[id];delete S.ouvert[id];
+ Object.keys(S.textes).forEach(function(k){if(k.indexOf('sec.'+id+'.')===0||k==='bul.'+id||k.indexOf('info.'+id+'.')===0)delete S.textes[k]});
+ ecrire();reconstruire(false);recalculer();
+}
+function renderParts(){
+ if(!PARTS)return;
+ PARTS.textContent='';
+ S.parts.forEach(function(p){
+  var r=el('div','part'),a=el('button','bt2','Supprimer'),o=el('button','bt','Oui, supprimer'),n=el('button','bt2','Non');
+  a.type=o.type=n.type='button';o.hidden=n.hidden=true;
+  a.addEventListener('click',function(){a.hidden=true;o.hidden=n.hidden=false});
+  n.addEventListener('click',function(){a.hidden=false;o.hidden=n.hidden=true});
+  o.addEventListener('click',function(){supprimerPartie(p.id)});
+  r.append(el('span','',T('sec.'+p.id+'.t',p.t)),a,o,n);PARTS.append(r);
+ });
+}
+function groupes(){
+ var G=[],h={t:'En-tête et boutons',items:[]},c={t:'Titres des cartes de résultat',items:[]};
+ UIL.forEach(function(x){(x[1]==='Résultats'?c:h).items.push({key:'u.'+x[0],label:x[2],def:x[3],long:x[3].length>60})});
+ G.push(h,c);
+ var defs=BASE.filter(function(s){return!s.libre||s.id==='couleurs'}).concat(S.parts.map(function(p){return{id:p.id,t:p.t,s:p.s}}));
+ defs.forEach(function(s){
+  var I=INFOS[s.id]||{b:s.t,q:'',f:'',p:''},g={t:'Partie : '+T('sec.'+s.id+'.t',s.t),items:[]};
+  g.items.push({key:'sec.'+s.id+'.t',label:'Titre de la partie',def:s.t});
+  g.items.push({key:'sec.'+s.id+'.s',label:'Phrase sous le titre',def:s.s,long:s.s.length>60});
+  g.items.push({key:'bul.'+s.id,label:'Nom de la bulle',def:I.b});
+  g.items.push({key:'info.'+s.id+'.q',label:'Explication du « i » : c’est quoi',def:I.q,long:true});
+  g.items.push({key:'info.'+s.id+'.f',label:'Explication du « i » : ce que tu fais',def:I.f,long:true});
+  g.items.push({key:'info.'+s.id+'.p',label:'Explication du « i » : pourquoi c’est là',def:I.p,long:true});
+  CH.filter(function(x){return x.s===s.id}).forEach(function(x){
+   g.items.push({key:'ch.'+x.k+'.l',label:'Case « '+x.l+' » : son nom',def:x.l});
+   g.items.push({key:'ch.'+x.k+'.a',label:'Case « '+x.l+' » : son explication',def:x.a,long:true});
+  });
+  G.push(g);
+ });
+ var gm={t:'Le petit dictionnaire des mots',items:[]};
+ MOTS.forEach(function(m,i){
+  gm.items.push({key:'mot.'+i+'.t',label:'Mot '+(i+1)+' : le mot',def:m[0]});
+  gm.items.push({key:'mot.'+i+'.d',label:'Mot '+(i+1)+' : son explication',def:m[1],long:true});
+ });
+ G.push(gm);
+ return G;
+}
+var tRec=null;
+function planifierRebuild(){clearTimeout(tRec);tRec=setTimeout(function(){reconstruire(true)},350)}
+function renderTextes(){
+ renderParts();
+ if(!TXT)return;
+ TXT.textContent='';
+ groupes().forEach(function(g){
+  var d=el('details','det'),sm=el('summary','',g.t);d.append(sm);
+  var co=el('div','accc');
+  g.items.forEach(function(it){
+   var w=el('div','txr'),id='tx-'+it.key.replace(/[^A-Za-z0-9]/g,'_');
+   var lb=el('label','',it.label);lb.htmlFor=id;
+   var inp=it.long?el('textarea'):el('input');inp.id=id;if(!it.long)inp.type='text';
+   inp.maxLength=it.long?600:120;inp.value=T(it.key,it.def);
+   inp.addEventListener('input',function(){
+    var v=inp.value;
+    if(v.trim()===''||v===it.def)delete S.textes[it.key];else S.textes[it.key]=v;
+    ecrire();planifierRebuild();
+   });
+   var rb=el('button','mini','Remettre l’original');rb.type='button';
+   rb.addEventListener('click',function(){delete S.textes[it.key];inp.value=it.def;ecrire();planifierRebuild()});
+   w.append(lb,inp,rb);co.append(w);
+  });
+  d.append(co);TXT.append(d);
+ });
+}
+/* ---------- le haut de page et la reconstruction ---------- */
+function entete(){
+ var m={'h-nom':'nom','h-sur':'sur','h-sous':'sous','h-bulles':'bulles','b-annuler':'annuler','b-retablir':'retablir','b-exemple':'exemple','b-ouvrir':'ouvrir','b-fermer':'fermer','b-enreg':'enreg','h-coul':'reglages'};
+ Object.keys(m).forEach(function(id){$(id).textContent=U(m[id])});
+ if(PTIT){PTIT.textContent=T('sec.couleurs.t','Couleurs et réglages');var I=INF('couleurs');PAIDE.textContent=I.q+' '+I.f}
+}
+function reconstruire(garde){
+ majSecs();
+ $('secs').textContent='';$('bulles').textContent='';$('info').hidden=true;
+ [DET,INP,ERR,ETAT,BUL].forEach(function(o){Object.keys(o).forEach(function(k){if(!(o===DET&&k==='couleurs'))delete o[k]})});
+ construire();bulles();poser();entete();rafraichir();majEtats();
+ if(!garde)renderTextes();
+}
+function poser(){
+ var C=Object.assign({},PRE['Bordeaux et or'],S.couleurs),r=document.documentElement.style;
+ Object.keys(PRE['Bordeaux et or']).forEach(function(k){r.setProperty('--'+k,C[k])});
+ r.setProperty('--surBouton',lum(C.bouton)>0.55?'#1a0a0f':'#ffffff');
+ r.setProperty('--surOr',lum(C.or)>0.55?'#1a0a0f':'#ffffff');
+ r.setProperty('--doux',melange(C.texte,C.fond,0.3));
+ r.setProperty('--eclat',lum(C.fond)<0.5?melange(C.or,'#ffffff',0.7):melange(C.or,'#000000',0.5));
+ var n=parseInt(C.or.slice(1),16);r.setProperty('--barre','rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+',.28)');
+ r.setProperty('color-scheme',lum(C.fond)<0.5?'dark':'light');
+ r.setProperty('--fT',(POL_T[S.police.t]||POL_T.georgia)[1]);
+ r.setProperty('--fB',(POL_B[S.police.b]||POL_B.systeme)[1]);
+ r.setProperty('font-size',Math.round((TAILLES[S.police.z]||TAILLES.normal)[0]*100)+'%');
+ if(SELT){SELT.value=S.police.t;SELB.value=S.police.b;SELZ.value=S.police.z}
+ if(CPERSO)CPERSO.checked=S.perso;
+ Object.keys(CIN).forEach(function(k){CIN[k].value=C[k]});
+}
+/* ---------- annuler / rétablir ---------- */
+var H=[],hi=-1,tH=null;
+function instantane(){return JSON.stringify({v:D.v,custom:D.custom,couleurs:S.couleurs})}
+function remettreHist(){H=[instantane()];hi=0;clearTimeout(tH);tH=null;boutons()}
+function planifier(){clearTimeout(tH);tH=setTimeout(commit,700)}
+function commit(){
+ clearTimeout(tH);tH=null;
+ var s=instantane();
+ if(H[hi]===s)return boutons();
+ H=H.slice(0,hi+1);H.push(s);if(H.length>100)H.shift();hi=H.length-1;boutons();
+}
+function boutons(){$('b-annuler').disabled=!(hi>0||tH);$('b-retablir').disabled=!(hi<H.length-1)}
+function appliquer(s){
+ var o=JSON.parse(s);D.v=o.v;D.custom=o.custom;S.couleurs=o.couleurs;
+ if(EX){EX.v=D.v;EX.custom=D.custom}
+ rafraichir();poser();sauver();boutons();
+}
+function annuler(){commit();if(hi>0){hi--;appliquer(H[hi])}}
+function retablir(){commit();if(hi<H.length-1){hi++;appliquer(H[hi])}}
+function rafraichir(){
+ CH.forEach(function(c){INP[c.k].value=D.v[c.k]||'';verifier(c.k)});
+ dessinerLignes();recalculer();
+}
+
+/* ---------- exemple ---------- */
+function exemple(oui){
+ if(oui){EX=JSON.parse(JSON.stringify(EXEMPLE));D=EX}else{EX=null;D=S}
+ document.body.classList.toggle('ex',!!EX);$('ban').hidden=!EX;
+ $('b-exemple').hidden=!!EX;
+ rafraichir();remettreHist();
+ $('etat').textContent=EX?'Exemple : rien de ce que tu écris ici n’est enregistré.':'✓ Enregistré tout seul sur cet appareil.';
+}
+
+/* ---------- l’assistant : une question à Claude, seulement quand la page est ouverte dans Claude ---------- */
+var ASKLOG=[],ASKOUT='',AOUT,ASTAT,ABTN,AQ,AWEB,AJ;
+function assistantBloc(){
+ var w=el('div','ass');
+ w.append(el('p','aide','Pose ta question à Claude, une intelligence artificielle. Par exemple : « Pourquoi mon ROAS d’équilibre est-il si haut ? ». Il répond avec des mots simples. Il peut se tromper : vérifie les chiffres importants.'));
+ AQ=el('textarea');AQ.id='f-ask';AQ.maxLength=1000;AQ.placeholder='Écris ta question ici';AQ.setAttribute('aria-label','Ta question');
+ var l1=el('label','coche');AJ=el('input');AJ.type='checkbox';AJ.checked=true;l1.append(AJ,el('span','','Joindre mes chiffres (le rapport de la page)'));
+ var l2=el('label','coche');AWEB=el('input');AWEB.type='checkbox';l2.append(AWEB,el('span','','Chercher sur Internet (ta question part alors vers un moteur de recherche ; tes chiffres ne sont pas envoyés)'));l2.hidden=true;AL2=l2;
+ AWEB.addEventListener('change',function(){if(AWEB.checked){AJ.checked=false;AJ.disabled=true}else AJ.disabled=false});
+ ABTN=el('button','bt',U('demander'));ABTN.type='button';ABTN.disabled=true;ABTN.style.marginTop='12px';
+ ASTAT=el('p','petit','Connexion à l’assistant…');ASTAT.setAttribute('aria-live','polite');
+ AOUT=el('div','rep');AOUT.setAttribute('aria-live','polite');AOUT.textContent=ASKOUT;
+ var cl=bouton2('Effacer la conversation',function(){ASKLOG=[];ASKOUT='';AOUT.textContent='';var s=AOUT.parentNode.querySelector('.src');if(s)s.remove()},'mini');
+ w.append(AQ,l1,l2,ABTN,ASTAT,AOUT,cl);
+ ABTN.addEventListener('click',demander);
+ sonder();
+ return w;
+}
+function sonder(){
+ if(SAMPLE===undefined&&window.claude&&typeof window.claude.use==='function'){
+  window.claude.use('sample').then(function(s){SAMPLE=s||null;return(s&&s.limits)?Promise.resolve(s.limits()).catch(function(){return null}):null}).then(function(l){LIM=l;sondeFaite()},function(){SAMPLE=null;sondeFaite()});
+ }else if(SAMPLE===undefined&&!(window.claude&&typeof window.claude.use==='function'))SAMPLE=null;
+ sondeFaite();
+}
+function sondeFaite(){
+ if(!ASTAT)return;
+ if(SAMPLE===undefined){ASTAT.textContent='Connexion à l’assistant…';ABTN.disabled=true;return}
+ if(!SAMPLE){ASTAT.textContent='L’assistant n’est pas disponible ici. Il marche seulement quand la page est ouverte dans Claude (claude.ai).';ABTN.disabled=true;return}
+ ASTAT.textContent='Prêt. La première fois, Claude peut te demander ton accord.';ABTN.disabled=false;
+ if(AL2)AL2.hidden=!(LIM&&LIM.webSearch);
+}
+function demander(){
+ var q=AQ.value.trim();
+ if(!q){AQ.focus();return}
+ if(!SAMPLE)return;
+ var web=AWEB.checked&&!AL2.hidden;
+ var data=(AJ.checked&&!web)?rapportTexte(false):'(aucun chiffre joint)';
+ var hist=ASKLOG.slice(-4).map(function(x){return'Question : '+x.q+'\nRéponse : '+x.a}).join('\n\n');
+ var prompt='Tu aides une personne qui débute et qui apprend à calculer les marges d’une boutique en ligne (Shopify, France). Réponds en français, avec des mots simples et des phrases courtes. N’invente aucun chiffre : utilise seulement ceux qui sont donnés. Si tu n’es pas sûr, dis-le. Dans la page, « il reste » veut dire le prix sans TVA moins le produit, la livraison, l’emballage, les frais de paiement, les remboursements, les cotisations et les autres frais ; le ROAS d’équilibre est ce que la cliente paie divisé par ce qu’il reste avant la pub.\n\nSes chiffres :\n'+data+'\n\n'+(hist?'Échanges précédents :\n'+hist+'\n\n':'')+'Sa question : '+q;
+ ABTN.disabled=true;AOUT.textContent='Claude réfléchit…';
+ var anc=AOUT.parentNode.querySelector('.src');if(anc)anc.remove();
+ var opts={cache:false,modelTier:'default',onText:function(o){AOUT.textContent=o.text}};
+ if(web)opts.webSearch=true;
+ var p;try{p=Promise.resolve(SAMPLE(prompt,opts))}catch(e){p=Promise.reject(e)}
+ p.then(function(r){
+  ASKOUT=String((r&&r.text)||'');AOUT.textContent=ASKOUT||'Claude n’a rien répondu.';
+  ASKLOG.push({q:q,a:ASKOUT.slice(0,1500)});
+  var ss=(r&&Array.isArray(r.sources))?r.sources.filter(function(x){return x&&typeof x.url==='string'&&x.url.indexOf('https://')===0}).slice(0,6):[];
+  if(ss.length){var sp=el('p','src','Sources : ');ss.forEach(function(x,i){var a=el('a','',String(x.title||x.url).slice(0,80));a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';if(i)sp.append(document.createTextNode(' · '));sp.append(a)});AOUT.parentNode.insertBefore(sp,AOUT.nextSibling)}
+  ABTN.disabled=false;
+ },function(e){
+  var c=e&&e.code;
+  AOUT.textContent=c==='not_granted'?'Tu n’as pas autorisé l’assistant. Réessaie et accepte la demande de Claude.':(c==='rate_limited'?'Trop de demandes pour le moment : attends un peu avant de réessayer.':'L’assistant n’a pas répondu. Réessaie dans un instant.');
+  ABTN.disabled=false;
+ });
+}
+/* ---------- l’aide : le mode d’emploi complet ---------- */
+function aideBloc(){
+ var w=el('div','aideb');w.style.marginTop='12px';
+ function bloc(titre,items,src){
+  var d=el('details','det'),s=el('summary','',titre);d.append(s);
+  var c=el('div','accc'),ul=el('ul');
+  items.forEach(function(x){ul.append(el('li','',x))});
+  c.append(ul);if(src)c.append(el('p','src','Sources : '+src));
+  d.append(c);w.append(d);return d;
+ }
+ bloc('Par où commencer ?',[
+  'Touche « Voir un exemple » : la page se remplit avec des chiffres inventés, pour que tu voies à quoi elle sert. Rien n’est enregistré. Puis touche « Revenir à mes chiffres ».',
+  'Remplis les parties dans l’ordre : Produit, Vente, Shopify, Oublis, Pub. Le bouton « Suivant » t’emmène à la suivante.',
+  'Tu n’as pas un chiffre ? Laisse la case vide : une case vide compte pour zéro. Seul le prix de vente est obligatoire pour voir un résultat.',
+  'Lis ensuite « Résultat » : en vert, c’est bon ; en rouge, tu perds de l’argent.',
+  '« Annuler » et « Rétablir » défont et refont tes derniers changements.'
+ ]).open=true;
+ bloc('Avoir la page sur mon téléphone',[
+  'Ouvre le lien que Trésor t’envoie dans le navigateur de ton téléphone.',
+  'Pour avoir une icône sur l’écran d’accueil, sur iPhone : dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ».',
+  'Sur Android : dans Chrome, touche les trois points, puis « Ajouter à l’écran d’accueil ». Chrome propose « Installer l’application » ou « Créer un raccourci », selon la page.',
+  'Les noms des menus peuvent changer un peu selon la version de ton téléphone.',
+  'L’icône rouvre le même lien.'
+ ],'guide de l’utilisateur de l’iPhone (Apple) ; blog des développeurs de Chrome (Google), lus le 20/12/2026.');
+ bloc('Avoir la page sur mon ordinateur',[
+  'Ouvre le lien dans ton navigateur et ajoute-le à tes favoris.',
+  'Dans Chrome, pour un raccourci : les trois points, « Enregistrer et partager », puis « Créer un raccourci » (Chrome 128 ou plus récent).',
+  'Avec l’application Claude pour ordinateur : quand c’est possible, un bouton « Installer comme application » apparaît en haut de la page. Il donne à la page sa propre fenêtre et sa propre icône. Ce bouton vient de Claude : il n’apparaît pas dans un navigateur ordinaire.'
+ ],'blog des développeurs de Chrome (Google) ; documentation de Claude sur les artefacts, lus le 20/12/2026.');
+ bloc('Enregistrer et sauvegarder',[
+  'Tout ce que tu écris s’enregistre tout seul dans ton navigateur, sur l’appareil que tu utilises.',
+  'Le bouton « Enregistrer maintenant » (sous les boutons du haut, et dans les réglages) force l’enregistrement et te confirme avec l’heure.',
+  'Si tu changes d’appareil ou si tu vides les données de ton navigateur, tes chiffres ne te suivent pas. Dans « Réglages », ouvre « Enregistrer et sauvegarder » : « Copier ma sauvegarde » copie tout ; sur l’autre appareil, colle le texte dans la case et clique sur « Charger cette sauvegarde ».',
+  'Dans certains cas (navigation privée, réglages du navigateur), l’enregistrement est impossible. La page l’écrit alors sous le titre. Fais une sauvegarde par copie.'
+ ]);
+ bloc('Tout personnaliser',[
+  'Ouvre « Réglages » : le bouton rond en haut à droite, ou la bulle « Réglages ».',
+  'Couleurs : clique sur un modèle tout fait, ou touche un carré pour choisir ta couleur.',
+  'Polices et taille : change la police des titres, celle du texte, et la taille de tout le texte.',
+  'Les textes : le grand titre (ton nom), les titres des parties, les noms des cases, leurs explications, les explications des bulles, les boutons et le petit dictionnaire ont chacun leur case. Écris ta version : la page change tout de suite. Les phrases qui contiennent un chiffre calculé par la page ne se changent pas.',
+  'Ajouter des choses : coche « Montrer les boutons Ajouter » pour ajouter, dans n’importe quelle partie, un frais (compté dans le calcul), une case libre (pas comptée) ou une note. Tu peux aussi créer une nouvelle partie, qui a sa bulle et son « i ».',
+  'Tout change tout de suite et s’enregistre tout seul. Un frais ajouté se supprime avec la croix ; une partie ajoutée se supprime dans les réglages.'
+ ]);
+ bloc('Internet, Claude et l’assistant',[
+  'Les calculs de cette page se font sur ton appareil. La page ne va rien chercher sur Internet toute seule.',
+  'Trois choses ont besoin de Claude : « Envoyer à Trésor », le bouton « Installer comme application », et l’assistant. Elles marchent seulement quand la page est ouverte dans Claude, avec ton compte Claude.',
+  'L’assistant envoie ta question à Claude, avec tes chiffres si tu coches la case. La première fois, Claude peut te demander ton accord. Il utilise tes limites d’utilisation de Claude.',
+  'Si la case « Chercher sur Internet » apparaît, Claude peut aller chercher des informations récentes. Dans ce cas, ta question part vers un moteur de recherche et tes chiffres ne sont pas envoyés.',
+  'Si tu ouvres la page en dehors de Claude, l’assistant n’est pas disponible. Les calculs, les notes, les fichiers et les réglages marchent toujours.'
+ ],'documentation de Claude sur les artefacts, lue le 20/12/2026.');
+ bloc('Ce que les experts regardent',[
+  'La marge de contribution : ce qu’il reste sur une vente après les frais qui changent avec chaque vente (le produit, la livraison, le paiement, les remboursements), avant les frais fixes du mois. Dans « Ton résultat », c’est la ligne « Ce qui reste avant la pub ».',
+  'Le ROAS d’équilibre : c’est le ROAS en dessous duquel tu perds de l’argent. Pour le trouver, la page prend ce que la cliente paie et le divise par ce qu’il te reste avant la pub. Le blog de Shopify donne la même idée : 1 divisé par la marge.',
+  'Le ROAS à viser : le même calcul, mais en gardant le bénéfice que tu veux. Tu retires ce bénéfice de ce qu’il te reste avant la pub, puis tu divises. Écris ton bénéfice voulu dans « La pub ».',
+  'La LTV (valeur d’une cliente) et le CAC (coût pour la gagner) : une cliente te rapporte plus qu’elle ne te coûte quand la LTV est plus grande que le CAC. Écris « Commandes par cliente » et « Coût pour gagner une cliente » dans « La pub ».',
+  'Ce sont des repères de calcul, pas des promesses : ils valent ce que valent tes chiffres.'
+ ],'blog de Shopify, « break even ROAS calculator » et « target ROAS », lus le 20/12/2026.');
+ bloc('Ce qu’on oublie souvent (✓ = déjà dans la page)',[
+  '✓ L’abonnement Shopify et les applications.',
+  '✓ Les frais de paiement : un pourcentage plus un montant fixe.',
+  '✓ Les remboursements et les paiements contestés à la banque.',
+  '✓ Les produits perdus ou cassés.',
+  '✓ Les frais de change, si tu vends ou paies dans une autre monnaie.',
+  '✓ Les cotisations du micro-entrepreneur.',
+  '✓ L’emballage et le transport jusqu’à toi.',
+  '✓ La TVA, qui n’est pas ton argent.',
+  'Un frais qui manque ? Utilise « Ajouter un frais » dans « Retours, litiges et cotisations », ou les boutons « Ajouter » des réglages.',
+  'Cette liste vient des guides lus : ce n’est pas une liste officielle. Vérifie avec ta propre situation.'
+ ],'Shopify (tarifs) et service-public.gouv.fr (cotisations), lus le 20/12/2026. Pour les produits cassés et les frais de change : des conseils de blogs, pas une règle officielle.');
+ bloc('Ce que la page ne fait pas',[
+  'Elle ne remplace pas une comptabilité : elle calcule une vente moyenne, avec les chiffres que tu écris.',
+  'Elle n’utilise qu’un seul taux de TVA à la fois.',
+  'La LTV compte seulement les commandes que tu écris : elle ne tient pas compte du temps qui passe.',
+  'Elle lit les fichiers CSV, TSV et TXT, pas les fichiers Excel ni PDF : enregistre-les d’abord en CSV.',
+  'Les montants proposés sous les cases (1,5 %, 0,25 €, 27 €, 12,3 %) viennent de shopify.com/fr/tarifs et de service-public.gouv.fr, lus le 20/12/2026. Ils peuvent changer : vérifie les tiens.'
+ ]);
+ return w;
+}
+
+/* ---------- démarrage ---------- */
+charger();majSecs();panneau();construire();bulles();poser();entete();renderTextes();
+$('b-annuler').addEventListener('click',annuler);
+$('b-retablir').addEventListener('click',retablir);
+$('b-exemple').addEventListener('click',function(){exemple(true)});
+$('b-retour').addEventListener('click',function(){exemple(false)});
+$('b-ouvrir').addEventListener('click',function(){ORDRE.forEach(function(s){DET[s.id].open=true})});
+$('b-fermer').addEventListener('click',function(){ORDRE.forEach(function(s){DET[s.id].open=false})});
+$('b-enreg').addEventListener('click',enregistrerMaintenant);
+$('b-coul').addEventListener('click',function(){var d=DET.couleurs;d.open=!d.open;if(d.open)requestAnimationFrame(function(){d.scrollIntoView({block:'nearest',behavior:douce()})})});
+document.addEventListener('keydown',function(e){
+ var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+ if((e.ctrlKey||e.metaKey)&&!e.altKey){
+  var k=e.key.toLowerCase();
+  if(k==='z'&&!e.shiftKey){e.preventDefault();annuler()}
+  else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();retablir()}
+ }
+});
+rafraichir();remettreHist();brancherNuage();
+window.COMPTA_PAGE={traiter:traiter,exemple:exemple,annuler:annuler,retablir:retablir,reconstruire:reconstruire,etat:function(){return{S:S,EX:EX}},testSample:function(f,l){SAMPLE=f;LIM=l||null;sondeFaite()}};
+})();
+</script>
+</body></html>
