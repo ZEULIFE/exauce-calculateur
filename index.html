@@ -414,7 +414,7 @@ var INFOS={
  notes:{b:'Notes',q:'Un carnet rien que pour toi.',f:'Écris ce que tu veux : questions pour Trésor, choses à vérifier, rappels. Tout s’enregistre tout seul.',p:'Pour ne rien oublier. Tes notes ne partent pas chez Trésor, sauf si tu coches la case « Joindre mes notes au rapport ».'},
  envoi:{b:'Envoyer',q:'L’endroit où tout ton travail est rangé pour Trésor.',f:'Lis le rapport. Ajoute un mot si tu veux. Clique sur « Envoyer à Trésor » (s’il apparaît) ou sur « Copier le rapport », puis colle-le dans un message.',p:'Trésor reçoit un résumé propre, avec les chiffres et le résultat, sans avoir à te poser de questions.'},
  mots:{b:'Mots',q:'Le petit dictionnaire de tous les mots difficiles.',f:'Clique sur un mot pour lire sa définition simple, avec un exemple.',p:'Pour ne jamais être perdue : chaque mot du calculateur est expliqué.'},
- assistant:{b:'Assistant',q:'Un endroit pour poser une question à Claude (une intelligence artificielle) sur tes chiffres ou sur un mot que tu ne comprends pas.',f:'Écris ta question, coche si tu veux joindre tes chiffres, puis clique sur le bouton. La réponse s’affiche juste dessous. Il marche seulement quand la page est ouverte dans Claude.',p:'Pour avoir de l’aide tout de suite, sans attendre une personne.'},
+ assistant:{b:'Assistant',q:'Un endroit pour poser une question à Claude (une intelligence artificielle) sur tes chiffres ou sur un mot que tu ne comprends pas.',f:'Écris ta question, coche si tu veux joindre tes chiffres, puis clique sur le bouton. La réponse s’affiche juste dessous. Hors de Claude, un bouton copie ta question : tu la colles dans ChatGPT.',p:'Pour avoir de l’aide tout de suite, sans attendre une personne.'},
  aide:{b:'Aide',q:'Le mode d’emploi complet, de A à Z.',f:'Clique sur un titre pour lire. Tu y trouves : comment commencer, comment avoir la page sur ton téléphone et sur ton ordinateur, comment tout personnaliser, ce que les experts regardent et ce qu’on oublie souvent.',p:'Pour que tu puisses tout faire toute seule, même sans personne à côté.'}
 };
 var TLAB={prix:'Prix de vente',cout:'Coût du produit',livClient:'Livraison payée par les clientes',total:'Total des commandes',remb:'Remboursements',depense:'Dépense en pub',valeur:'Ventes attribuées à la pub',roas:'ROAS',commandes:'Ventes (pub)'};
@@ -506,6 +506,7 @@ var UIL=[
  ['frais','Boutons','Bouton Ajouter un frais','Ajouter un frais'],
  ['fichier','Boutons','Bouton de dépôt de fichier','Choisir un fichier'],
  ['demander','Boutons','Bouton de l’assistant','Demander à Claude'],
+ ['copierIA','Boutons','Bouton copier pour ChatGPT','Copier ma question pour ChatGPT'],
  ['c_avant','Résultats','Carte : il te reste avant la pub','Il te reste par vente, avant la pub'],
  ['c_apres','Résultats','Carte : il te reste après la pub','Il te reste par vente, après la pub'],
  ['c_pubmax','Résultats','Carte : pub maximum','Pub maximum par vente'],
@@ -1396,7 +1397,7 @@ function exemple(oui){
 }
 
 /* ---------- l’assistant : une question à Claude, seulement quand la page est ouverte dans Claude ---------- */
-var ASKLOG=[],ASKOUT='',AOUT,ASTAT,ABTN,AQ,AWEB,AJ;
+var ASKLOG=[],ASKOUT='',AOUT,ASTAT,ABTN,ACOP,AQ,AWEB,AJ;
 function assistantBloc(){
  var w=el('div','ass');
  w.append(el('p','aide','Pose ta question à Claude, une intelligence artificielle. Par exemple : « Pourquoi mon ROAS d’équilibre est-il si haut ? ». Il répond avec des mots simples. Il peut se tromper : vérifie les chiffres importants.'));
@@ -1405,10 +1406,11 @@ function assistantBloc(){
  var l2=el('label','coche');AWEB=el('input');AWEB.type='checkbox';l2.append(AWEB,el('span','','Chercher sur Internet (ta question part alors vers un moteur de recherche ; tes chiffres ne sont pas envoyés)'));l2.hidden=true;AL2=l2;
  AWEB.addEventListener('change',function(){if(AWEB.checked){AJ.checked=false;AJ.disabled=true}else AJ.disabled=false});
  ABTN=el('button','bt',U('demander'));ABTN.type='button';ABTN.disabled=true;ABTN.style.marginTop='12px';
+ ACOP=el('button','bt',U('copierIA'));ACOP.type='button';ACOP.hidden=true;ACOP.style.marginTop='12px';ACOP.addEventListener('click',copierPourIA);
  ASTAT=el('p','petit','Connexion à l’assistant…');ASTAT.setAttribute('aria-live','polite');
  AOUT=el('div','rep');AOUT.setAttribute('aria-live','polite');AOUT.textContent=ASKOUT;
  var cl=bouton2('Effacer la conversation',function(){ASKLOG=[];ASKOUT='';AOUT.textContent='';var s=AOUT.parentNode.querySelector('.src');if(s)s.remove()},'mini');
- w.append(AQ,l1,l2,ABTN,ASTAT,AOUT,cl);
+ w.append(AQ,l1,l2,ABTN,ACOP,ASTAT,AOUT,cl);
  ABTN.addEventListener('click',demander);
  sonder();
  return w;
@@ -1422,9 +1424,22 @@ function sonder(){
 function sondeFaite(){
  if(!ASTAT)return;
  if(SAMPLE===undefined){ASTAT.textContent='Connexion à l’assistant…';ABTN.disabled=true;return}
- if(!SAMPLE){ASTAT.textContent='L’assistant n’est pas disponible ici. Il marche seulement quand la page est ouverte dans Claude (claude.ai).';ABTN.disabled=true;return}
- ASTAT.textContent='Prêt. La première fois, Claude peut te demander ton accord.';ABTN.disabled=false;
+ if(!SAMPLE){ASTAT.textContent='L’assistant de Claude n’est pas disponible ici (il marche seulement dans claude.ai). Tu peux copier ta question et la coller dans ChatGPT ou une autre IA.';ABTN.disabled=true;ABTN.hidden=true;ACOP.hidden=false;return}
+ ASTAT.textContent='Prêt. La première fois, Claude peut te demander ton accord.';ABTN.disabled=false;ABTN.hidden=false;ACOP.hidden=true;
  if(AL2)AL2.hidden=!(LIM&&LIM.webSearch);
+}
+function promptIA(q,data,hist){
+ return 'Tu aides une personne qui débute et qui apprend à calculer les marges d’une boutique en ligne (Shopify, France). Réponds en français, avec des mots simples et des phrases courtes. N’invente aucun chiffre : utilise seulement ceux qui sont donnés. Si tu n’es pas sûr, dis-le. Dans la page, « il reste » veut dire le prix sans TVA moins le produit, la livraison, l’emballage, les frais de paiement, les remboursements, les cotisations et les autres frais ; le ROAS d’équilibre est ce que la cliente paie divisé par ce qu’il reste avant la pub.\n\nSes chiffres :\n'+data+'\n\n'+(hist?'Échanges précédents :\n'+hist+'\n\n':'')+'Sa question : '+q;
+}
+function copierPourIA(){
+ var q=AQ.value.trim();
+ if(!q){AQ.focus();return}
+ var tx=promptIA(q,AJ.checked?rapportTexte(false):'(aucun chiffre joint)','');
+ function repli(){AOUT.textContent=tx;try{var r=document.createRange();r.selectNodeContents(AOUT);var s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}ASTAT.textContent='Le texte est écrit ci-dessous et sélectionné : copie-le (Ctrl+C, ou appui long sur téléphone), puis colle-le dans ChatGPT.'}
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(function(){ASTAT.textContent='✓ Copié. Ouvre ChatGPT (ou une autre IA) et colle : elle répondra avec tes chiffres.'},repli);
+  else repli();
+ }catch(e){repli()}
 }
 function demander(){
  var q=AQ.value.trim();
@@ -1433,7 +1448,7 @@ function demander(){
  var web=AWEB.checked&&!AL2.hidden;
  var data=(AJ.checked&&!web)?rapportTexte(false):'(aucun chiffre joint)';
  var hist=ASKLOG.slice(-4).map(function(x){return'Question : '+x.q+'\nRéponse : '+x.a}).join('\n\n');
- var prompt='Tu aides une personne qui débute et qui apprend à calculer les marges d’une boutique en ligne (Shopify, France). Réponds en français, avec des mots simples et des phrases courtes. N’invente aucun chiffre : utilise seulement ceux qui sont donnés. Si tu n’es pas sûr, dis-le. Dans la page, « il reste » veut dire le prix sans TVA moins le produit, la livraison, l’emballage, les frais de paiement, les remboursements, les cotisations et les autres frais ; le ROAS d’équilibre est ce que la cliente paie divisé par ce qu’il reste avant la pub.\n\nSes chiffres :\n'+data+'\n\n'+(hist?'Échanges précédents :\n'+hist+'\n\n':'')+'Sa question : '+q;
+ var prompt=promptIA(q,data,hist);
  ABTN.disabled=true;AOUT.textContent='Claude réfléchit…';
  var anc=AOUT.parentNode.querySelector('.src');if(anc)anc.remove();
  var opts={cache:false,modelTier:'default',onText:function(o){AOUT.textContent=o.text}};
@@ -1499,7 +1514,8 @@ function aideBloc(){
   'Trois choses ont besoin de Claude : « Envoyer à Trésor », le bouton « Installer comme application », et l’assistant. Elles marchent seulement quand la page est ouverte dans Claude, avec ton compte Claude.',
   'L’assistant envoie ta question à Claude, avec tes chiffres si tu coches la case. La première fois, Claude peut te demander ton accord. Il utilise tes limites d’utilisation de Claude.',
   'Si la case « Chercher sur Internet » apparaît, Claude peut aller chercher des informations récentes. Dans ce cas, ta question part vers un moteur de recherche et tes chiffres ne sont pas envoyés.',
-  'Si tu ouvres la page en dehors de Claude, l’assistant n’est pas disponible. Les calculs, les notes, les fichiers et les réglages marchent toujours.'
+  'Si l’assistant de Claude n’est pas disponible (page ouverte hors de claude.ai), le bouton « Copier ma question pour ChatGPT » prépare ta question avec tes chiffres : tu la colles dans ChatGPT ou une autre IA. Elle peut se tromper : vérifie les chiffres importants.',
+  'Si tu ouvres la page en dehors de Claude, l’assistant de Claude n’est pas disponible. Les calculs, les notes, les fichiers et les réglages marchent toujours.'
  ],'documentation de Claude sur les artefacts, lue le 20/12/2026.');
  bloc('Ce que les experts regardent',[
   'La marge de contribution : ce qu’il reste sur une vente après les frais qui changent avec chaque vente (le produit, la livraison, le paiement, les remboursements), avant les frais fixes du mois. Dans « Ton résultat », c’est la ligne « Ce qui reste avant la pub ».',
